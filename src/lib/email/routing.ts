@@ -462,8 +462,8 @@ async function getRuleFolderId(
 	return folder?.id ?? null;
 }
 
-/** Most dot-separated parts of a local part that take part in folder sorting. */
-const LOCAL_PART_FOLDER_DEPTH = 5;
+/** Most dot-separated parts of a local part that take part in folder sorting; a 64-character local part has no more. */
+const LOCAL_PART_FOLDER_DEPTH = 32;
 
 /**
  * Sorts by the recipient's local part, like a Sieve `fileinto "${1}/${2}/…"`

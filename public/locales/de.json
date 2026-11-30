@@ -3015,5 +3015,15 @@
 	"mtasts.loadFailed": "MTA-STS-Daten konnten nicht geladen werden.",
 	"domains.forceRemove": "Erzwungen entfernen",
 	"compose.customFrom": "Eigene Adresse…",
-	"compose.customFromHint": "Jede Adresse auf {domains}, die keinem anderen Postfach gehört"
+	"compose.customFromHint": "Jede Adresse auf {domains}, die keinem anderen Postfach gehört",
+	"navigation.parentFolder": "Übergeordneter Ordner",
+	"navigation.noParentFolder": "Keiner (oberste Ebene)",
+	"navigation.createSubfolder": "Neuer Unterordner",
+	"navigation.deleteFolder": "Ordner löschen",
+	"navigation.deleteFolderFailed": "Der Ordner konnte nicht gelöscht werden",
+	"navigation.deleteFolderConfirm": "Ordner „{name}“ löschen? Seine Nachrichten werden ins Archiv verschoben.",
+	"navigation.deleteFolderTreeConfirm": "Ordner „{name}“ und seine Unterordner ({count}) löschen? Ihre Nachrichten werden ins Archiv verschoben.",
+	"navigation.folderActions": "Aktionen für {name}",
+	"navigation.expandFolder": "{name} aufklappen",
+	"navigation.collapseFolder": "{name} zuklappen"
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { folderDisplayPath, folderOptions } from "@/lib/folders/tree-utils";
 import type { FormEvent } from "react";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -309,9 +310,9 @@ export function InboxRules() {
                   )}
                   <option value="spam">{t("navigation.spam")}</option>
                   <option value="trash">{t("navigation.trash")}</option>
-                  {(folders.data?.folders ?? []).map((folder) => (
+                  {folderOptions(folders.data?.folders ?? []).map(({ folder }) => (
                     <option key={folder.id} value={`folder:${folder.id}`}>
-                      {folder.name}
+                      {folderDisplayPath(folder.name)}
                     </option>
                   ))}
                 </RoutingRuleSelect>

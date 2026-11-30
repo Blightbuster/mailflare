@@ -6,6 +6,7 @@ import { isValidHostname, normalizeHostname } from "@/lib/domains/utils";
 import { getEmailAddress, splitEmailAddressList } from "@/lib/email/address";
 import { normalizeRecipientLocalPart } from "@/lib/email/recipient-address";
 import { DEFAULT_FOLDER_COLOR, FOLDER_COLOR_VALUES } from "@/lib/folders/colors";
+import { MAX_FOLDER_PATH, normalizeFolderPath } from "@/lib/folders/tree-utils";
 import { MAX_FOLLOW_UP_DAYS } from "@/lib/follow-ups/follow-up-utils";
 import { isValidBase64 } from "@/lib/email/base64";
 import { MAIL_TYPE_BULK, MAIL_TYPE_UNSAFE_ACTION } from "@/lib/email/mail-type-rule";
@@ -377,13 +378,18 @@ export const updateMailboxSchema = z.object({
 
 export const folderSchema = z.object({
 	mailboxId: z.string().min(1),
-	name: z.string().trim().min(1).max(80),
+	name: z.string().transform(normalizeFolderPath).pipe(z.string().min(1).max(MAX_FOLDER_PATH)),
 	color: z.enum(FOLDER_COLOR_VALUES).default(DEFAULT_FOLDER_COLOR),
 });
 
 export const folderUpdateSchema = folderSchema.extend({
 	id: z.string().min(1),
 	color: z.enum(FOLDER_COLOR_VALUES),
+});
+
+export const folderDeleteSchema = z.object({
+	id: z.string().min(1),
+	mailboxId: z.string().min(1),
 });
 
 /** Proof of identity for changing where password-reset or forwarded mail goes. */

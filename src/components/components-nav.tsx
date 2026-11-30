@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { DragEvent } from "react";
+import type { DragEvent, ReactNode } from "react";
 import { useRef, useState } from "react";
 
 import { cn } from "@/lib/utils";
@@ -16,6 +16,9 @@ import { FULL_ROUTE_PREFETCH } from "@/lib/navigation/prefetch";
 import { preloadMailboxPage } from "./components-nav-utils";
 import type { NavLink } from "./components-nav-types";
 
+/** How far one nesting level moves a row to the right. */
+export const NAV_INDENT = "1rem";
+
 type Props = {
   link: NavLink,
   iconClassName?: string,
@@ -24,9 +27,13 @@ type Props = {
   /** Shows an edit button on hover. */
   onEdit?: () => void,
   editLabel?: string,
-  boldActive?: boolean
+  boldActive?: boolean,
+  /** Nesting level; each one indents the row. */
+  depth?: number,
+  /** Replaces the edit button: shown at the end of the row on hover, or always on touch screens. */
+  menu?: ReactNode
 }
-export function NavItem({ link, iconClassName, labelClassName, wrap, onEdit, editLabel, boldActive = true }: Props) {
+export function NavItem({ link, iconClassName, labelClassName, wrap, onEdit, editLabel, boldActive = true, depth = 0, menu }: Props) {
   const pathname = usePathname();
   const router = useRouter();
   const { openComposer } = useCompose();
@@ -123,7 +130,8 @@ export function NavItem({ link, iconClassName, labelClassName, wrap, onEdit, edi
       onFocus={prefetch}
       aria-current={active ? "page" : undefined}
       aria-label={minimal ? (typeof link.count === "number" && link.count > 0 ? `${link.label}, ${link.count}` : link.label) : undefined}
-      className={cn(!minimal && "pl-6", classes, onEdit && !minimal && !link.count && "[@media(hover:hover)]:pr-11")}
+      className={cn(!minimal && "pl-6", classes, onEdit && !minimal && !link.count && "[@media(hover:hover)]:pr-11", menu && !minimal && "[@media(hover:none)]:pr-11")}
+      style={depth > 0 && !minimal ? { paddingLeft: `calc(1.5rem + ${depth} * ${NAV_INDENT})` } : undefined}
       {...dropProps}
     >
       <Icon
@@ -135,7 +143,7 @@ export function NavItem({ link, iconClassName, labelClassName, wrap, onEdit, edi
       />
       {!minimal && <span className={cn("flex-1", wrap && "min-w-0 break-words leading-5 max-md:leading-6", labelClassName, typeof link.count === "number" && link.count > 0 && "font-semibold")}>{link.label}</span>}
       {!minimal && typeof link.count === "number" && link.count > 0 && (
-        <span className={cn("ml-auto mr-3 rounded-full px-2 py-0.5 text-sm font-semibold text-neutral-700", wrap && "shrink-0 py-0 leading-5", onEdit && "[@media(hover:hover)]:group-focus-within/nav:invisible [@media(hover:hover)]:group-hover/nav:invisible")}>
+        <span className={cn("ml-auto mr-3 rounded-full px-2 py-0.5 text-sm font-semibold text-neutral-700", wrap && "shrink-0 py-0 leading-5", onEdit && "[@media(hover:hover)]:group-focus-within/nav:invisible [@media(hover:hover)]:group-hover/nav:invisible", menu && "[@media(hover:hover)]:group-has-[[data-state=open]]/nav:invisible")}>
           {link.count > 99 ? "99+" : link.count}
         </span>
       )}
@@ -152,15 +160,17 @@ export function NavItem({ link, iconClassName, labelClassName, wrap, onEdit, edi
     return (
       <div className="group/nav relative">
         {navLink}
-        <button
-          type="button"
-          onClick={onEdit}
-          aria-label={editLabel}
-          title={editLabel}
-          className="pointer-events-none absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-neutral-600 opacity-0 hover:bg-white hover:text-neutral-900 focus-visible:pointer-events-auto focus-visible:opacity-100 group-hover/nav:pointer-events-auto group-hover/nav:opacity-100 [@media(hover:none)]:hidden"
-        >
-          <Edit02 size={14} aria-hidden="true" />
-        </button>
+        {menu ?? (
+          <button
+            type="button"
+            onClick={onEdit}
+            aria-label={editLabel}
+            title={editLabel}
+            className="pointer-events-none absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-neutral-600 opacity-0 hover:bg-white hover:text-neutral-900 focus-visible:pointer-events-auto focus-visible:opacity-100 group-hover/nav:pointer-events-auto group-hover/nav:opacity-100 [@media(hover:none)]:hidden"
+          >
+            <Edit02 size={14} aria-hidden="true" />
+          </button>
+        )}
       </div>
     );
   }

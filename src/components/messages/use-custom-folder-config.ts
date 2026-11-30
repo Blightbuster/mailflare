@@ -3,6 +3,7 @@
 import { Folder } from "@/components/icons";
 import { useEffect, useMemo, useState } from "react";
 import { useSelectedMailbox } from "@/components/mailbox-provider";
+import { folderLabel } from "@/lib/folders/tree-utils";
 import { getMailboxFolders } from "@/lib/folders/client";
 import type { CustomFolderSummary } from "./custom-folder-config-types";
 import type { MessageFolderConfig } from "./types";
@@ -25,7 +26,7 @@ export function useCustomFolderConfig(folderId: string): MessageFolderConfig {
 			.then((data) => {
 				if (cancelled) return;
 				const folder = data.folders?.find((item) => item.id === folderId);
-				if (folder) setFolderName(folder.name);
+				if (folder) setFolderName(folderLabel(folder.name));
 			})
 			.catch(() => {});
 

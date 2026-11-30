@@ -5,14 +5,13 @@ import { useLanguage } from "./language-provider";
 import { folderColorKeys } from "@/lib/folders/color-keys";
 import type { TranslationKey } from "@/lib/i18n/types";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Archive,
   BellOff,
   CalendarClock,
   Clock,
   FileText,
-  Folder,
   Inbox,
   MailPlus,
   Plus,
@@ -33,10 +32,12 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
+import { alertDialog, confirmDestructive, Select } from "@/design-system";
 import { Label } from "@/components/ui/label";
 import { useMessageCounts } from "@/hooks/use-message-counts";
 import { hasActivePromotions } from "@/lib/promotions/ui-utils";
 import { AUTH_SESSION_CHANGED_EVENT, authFetch } from "@/lib/auth/client";
+import { buildFolderTree, folderDisplayPath, folderLabel, folderOptions, folderParentPath, isFolderDescendant, joinFolderPath } from "@/lib/folders/tree-utils";
 import { getMailboxFolders, invalidateFolderCache } from "@/lib/folders/client";
 import {
   DEFAULT_FOLDER_COLOR,
@@ -45,11 +46,12 @@ import {
 import type { FolderColor } from "@/lib/folders/types";
 import { cn } from "@/lib/utils";
 import { NavItem } from "./components-nav";
+import { FolderNavTree } from "./folder-nav-tree";
+import { folderNodeId, treeContainsFolder } from "./folder-nav-tree-utils";
 import type { NavLink } from "./components-nav-types";
 import type { CustomFolder } from "./dashboard-nav-types";
 import {
   getFolderNavCount,
-  moveMessagesToCustomFolder,
   moveMessagesToSystemFolder,
 } from "./dashboard-nav-utils";
 import { NavSectionHeader, useSectionOpen } from "./nav-section-header";
@@ -85,6 +87,7 @@ const links = [
 const MORE_LINK_HREFS = ["/drafts", "/archived", "/spam", "/trash", "/subscriptions"];
 const MAX_VISIBLE_FOLDERS = 3;
 const MORE_OPEN_KEY = "mailflare:nav:more-open";
+const COLLAPSED_FOLDERS_KEY = "mailflare:nav:folders-collapsed";
 const FOLDERS_OPEN_KEY = "mailflare:nav:folders-open";
 
 const subscribeNothing = () => () => {};
@@ -109,6 +112,7 @@ export function DashboardNav({ className }: { className?: string }) {
   const { t } = useLanguage();
   const { minimal, mobile } = useSidebar();
   const pathname = usePathname();
+  const router = useRouter();
   // Storage is read after hydration so the server and first client render agree.
   const hydrated = useSyncExternalStore(subscribeNothing, hydratedOnClient, hydratedOnServer);
   const [moreOpenChoice, setMoreOpen] = useState<boolean | null>(null);
@@ -125,6 +129,9 @@ export function DashboardNav({ className }: { className?: string }) {
     if (!selectedMailbox?.id) setFolders([]);
   }
   const [newFolderName, setNewFolderName] = useState("");
+  const [newFolderParent, setNewFolderParent] = useState("");
+  const [collapsedChoice, setCollapsedPaths] = useState<string[] | null>(null);
+  const collapsedPaths = collapsedChoice ?? (hydrated ? readStorage<string[]>(COLLAPSED_FOLDERS_KEY, []) : []);
   const [newFolderColor, setNewFolderColor] =
     useState<FolderColor>(DEFAULT_FOLDER_COLOR);
   const [addingFolder, setAddingFolder] = useState(false);
@@ -204,7 +211,14 @@ export function DashboardNav({ className }: { className?: string }) {
   const moreLinks = linksWithCounts.filter((link) => MORE_LINK_HREFS.includes(link.href!));
   // The icon rail has no room for text toggles. When collapsed, the page you are on stays listed on its own.
   const showAllMoreLinks = minimal || moreOpen;
-  const foldersOverflow = !minimal && folders.length > MAX_VISIBLE_FOLDERS;
+  const folderTree = buildFolderTree(folders);
+  const foldersOverflow = !minimal && folderTree.length > MAX_VISIBLE_FOLDERS;
+  const editingFolder = folders.find((folder) => folder.id === editingFolderId);
+  // A folder cannot move into itself or one of its own subfolders.
+  const parentOptions = folderOptions(folders.filter((folder) => !editingFolder ||
+    (folder.id !== editingFolder.id && !isFolderDescendant(folder.name, editingFolder.name))));
+  // The parent can be missing from the list: "a/b" exists without "a".
+  const parentListed = !newFolderParent || parentOptions.some(({ folder }) => folder.name === newFolderParent);
 
   useEffect(() => {
     if (!selectedMailbox?.id) return;
@@ -223,12 +237,57 @@ export function DashboardNav({ className }: { className?: string }) {
     };
   }, [selectedMailbox?.id]);
 
-  function openFolderDialog(folder?: CustomFolder) {
+  function toggleFolderPath(path: string) {
+    const next = collapsedPaths.includes(path) ? collapsedPaths.filter((item) => item !== path) : [...collapsedPaths, path];
+    writeStorage(COLLAPSED_FOLDERS_KEY, next);
+    setCollapsedPaths(next);
+  }
+
+  async function reloadFolders(mailboxId: string) {
+    invalidateFolderCache();
+    const data = await getMailboxFolders<{ folders?: CustomFolder[] }>(mailboxId);
+    setFolders(data.folders ?? []);
+  }
+
+  function openFolderDialog(folder?: CustomFolder, parent = "") {
     setEditingFolderId(folder?.id ?? null);
-    setNewFolderName(folder?.name ?? "");
+    setNewFolderName(folder ? folderLabel(folder.name) : "");
+    setNewFolderParent(folder ? folderParentPath(folder.name) : parent);
     setNewFolderColor(FOLDER_COLOR_OPTIONS.find((option) => option.value === folder?.color)?.value ?? DEFAULT_FOLDER_COLOR);
     setFolderError(null);
     setFolderDialogOpen(true);
+  }
+
+  async function deleteFolder(folder: CustomFolder) {
+    if (!selectedMailbox?.id) return;
+    const mailboxId = selectedMailbox.id;
+    const subfolders = folders.filter((item) => isFolderDescendant(item.name, folder.name)).length;
+    const confirmed = await confirmDestructive({
+      title: t("navigation.deleteFolder"),
+      message: subfolders > 0
+        ? t("navigation.deleteFolderTreeConfirm", { name: folderLabel(folder.name), count: subfolders })
+        : t("navigation.deleteFolderConfirm", { name: folderLabel(folder.name) }),
+      confirmLabel: t("navigation.deleteFolder"),
+    });
+    if (!confirmed) return;
+    try {
+      const response = await authFetch("/api/folders", {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: folder.id, mailboxId }),
+      });
+      const body = (await response.json().catch(() => null)) as { deleted?: string[]; error?: unknown } | null;
+      if (!response.ok) {
+        await alertDialog(typeof body?.error === "string" ? body.error : t("navigation.deleteFolderFailed"));
+        return;
+      }
+      if (body?.deleted?.some((id) => isActiveHref(`/folders/${id}`))) router.push("/inbox");
+      await reloadFolders(mailboxId);
+      window.dispatchEvent(new Event("mailflare:folders-changed"));
+      window.dispatchEvent(new Event("mailflare:messages-changed"));
+    } catch {
+      await alertDialog(t("auth.serverUnreachable"));
+    }
   }
 
   async function saveFolder(event: FormEvent<HTMLFormElement>) {
@@ -244,7 +303,7 @@ export function DashboardNav({ className }: { className?: string }) {
         body: JSON.stringify({
           id: editingFolderId ?? undefined,
           mailboxId: selectedMailbox.id,
-          name: newFolderName,
+          name: joinFolderPath(newFolderParent, newFolderName),
           color: newFolderColor,
         }),
       });
@@ -253,11 +312,8 @@ export function DashboardNav({ className }: { className?: string }) {
         setFolderError(typeof body?.error === "string" ? body.error : t(editingFolderId ? "navigation.updateFolderFailed" : "navigation.createFolderFailed"));
         return;
       }
-      const folder = (await response.json()) as CustomFolder;
-      invalidateFolderCache();
-      setFolders((items) =>
-        [...items.filter((item) => item.id !== folder.id), folder].sort((a, b) => a.name.localeCompare(b.name)),
-      );
+      // A rename also renames the subfolders, so read the list again.
+      await reloadFolders(selectedMailbox.id);
       window.dispatchEvent(new Event("mailflare:folders-changed"));
       setNewFolderName("");
       setNewFolderColor(DEFAULT_FOLDER_COLOR);
@@ -319,6 +375,16 @@ export function DashboardNav({ className }: { className?: string }) {
                     />
                   </div>
                   <div className="space-y-2">
+                    <Label htmlFor="folderParent">{t("navigation.parentFolder")}</Label>
+                    <Select id="folderParent" containerClassName="h-10 w-full" className="px-3 text-sm" value={newFolderParent} onChange={(event) => setNewFolderParent(event.target.value)}>
+                      <option value="">{t("navigation.noParentFolder")}</option>
+                      {!parentListed && <option value={newFolderParent}>{folderDisplayPath(newFolderParent)}</option>}
+                      {parentOptions.map(({ folder }) => (
+                        <option key={folder.id} value={folder.name}>{folderDisplayPath(folder.name)}</option>
+                      ))}
+                    </Select>
+                  </div>
+                  <div className="space-y-2">
                     <Label>{t("navigation.color")}</Label>
                     <div
                       className="flex flex-wrap gap-2"
@@ -373,27 +439,22 @@ export function DashboardNav({ className }: { className?: string }) {
           visibleIds: (ordered) => {
             if (!foldersOverflow || foldersOpen) return ordered;
             const first = ordered.slice(0, MAX_VISIBLE_FOLDERS);
-            const active = ordered.slice(MAX_VISIBLE_FOLDERS).find((id) => isActiveHref(`/folders/${id}`));
+            const activeRoots = new Set(folderTree.filter((node) => treeContainsFolder(node, (folder) => isActiveHref(`/folders/${folder.id}`))).map(folderNodeId));
+            const active = ordered.slice(MAX_VISIBLE_FOLDERS).find((id) => activeRoots.has(id));
             return active ? [...first, active] : first;
           },
-          items: folders.map((folder) => ({
-            id: folder.id,
+          items: folderTree.map((node) => ({
+            id: folderNodeId(node),
             node: (
-              <NavItem
-                wrap
-                boldActive={false}
-                onEdit={() => openFolderDialog(folder)}
-                editLabel={t("navigation.editFolder")}
-                link={{
-                  href: `/folders/${folder.id}`,
-                  label: folder.name,
-                  icon: Folder,
-                  preloadMessages: true,
-                  iconColor: folder.color,
-                  count: counts.customFolders[folder.id]?.unread,
-                  onMessageDrop: (messageIds: string[]) =>
-                    void moveMessagesToCustomFolder(messageIds, folder.id),
-                }}
+              <FolderNavTree
+                node={node}
+                flat={minimal}
+                collapsedPaths={collapsedPaths}
+                unread={(folder) => counts.customFolders[folder.id]?.unread ?? 0}
+                onToggle={toggleFolderPath}
+                onEdit={openFolderDialog}
+                onCreateChild={(path) => openFolderDialog(undefined, path)}
+                onDelete={(folder) => void deleteFolder(folder)}
               />
             ),
           })),

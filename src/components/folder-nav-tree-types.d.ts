@@ -1,0 +1,14 @@
+import type { FolderTreeNode } from "@/lib/folders/tree-types";
+import type { CustomFolder } from "./dashboard-nav-types";
+
+export type FolderNavTreeProps = {
+	node: FolderTreeNode<CustomFolder>;
+	/** The icon rail lists every folder without nesting. */
+	flat?: boolean;
+	collapsedPaths: string[];
+	unread: (folder: CustomFolder) => number;
+	onToggle: (path: string) => void;
+	onEdit: (folder: CustomFolder) => void;
+	onCreateChild: (path: string) => void;
+	onDelete: (folder: CustomFolder) => void;
+};
