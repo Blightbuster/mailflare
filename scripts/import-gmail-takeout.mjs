@@ -25,12 +25,15 @@
  *   --ignore-label <name>   ignore a label, or every label below it with a trailing "/" (repeatable)
  *   --skip-spam, --skip-trash
  *   --start-at <n>          skip the first n messages of the file
+ *   --parallel <n>          upload n small batches at once (try 6); replies wait for their parents
+ *   --skip-ids <file>       with --parallel: Message-IDs already imported, one per line, not uploaded again
  */
 
-import { createReadStream, statSync } from "node:fs";
+import { createReadStream, readFileSync, statSync } from "node:fs";
 import { createInterface } from "node:readline";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { runParallelImport } from "./parallel-import.mjs";
 import { runTakeoutImport, splitMbox } from "../src/lib/import/gmail-takeout-utils.ts";
 
 function prompt(question, { hidden = false } = {}) {
@@ -146,6 +149,43 @@ function formatBytes(bytes) {
 	return bytes >= 1024 ** 3 ? `${(bytes / 1024 ** 3).toFixed(2)} GB` : `${(bytes / 1024 ** 2).toFixed(1)} MB`;
 }
 
+async function importInParallel(values, client, mailboxId) {
+	const parallel = Math.min(16, Math.max(1, Number(values.parallel) || 6));
+	const imported = new Set(values["skip-ids"]
+		? readFileSync(values["skip-ids"], "utf8").split("\n").map((line) => line.trim().replace(/^<|>$/g, "")).filter(Boolean)
+		: []);
+	let stopping = false;
+	process.on("SIGINT", () => {
+		if (stopping) process.exit(130);
+		stopping = true;
+		console.log("\nStopping after the running uploads. Press Ctrl+C again to quit at once.");
+	});
+	console.log(`Reading the file first (${imported.size} messages are already imported)…`);
+	const started = Date.now();
+	const summary = await runParallelImport(() => createReadStream(values.file), {
+		imported,
+		parallel,
+		labels: { folders: !values["no-folders"], ignore: values["ignore-label"] },
+		skipSpam: values["skip-spam"],
+		skipTrash: values["skip-trash"],
+		dryRun: values["dry-run"],
+		upload: (destination, messages) => client.upload(mailboxId, destination, messages),
+		resolveFolder: (name) => client.resolveFolder(mailboxId, name),
+		shouldStop: () => stopping,
+		onProgress: ({ imported: done, skipped, failed, total }) => {
+			const rate = done / Math.max(1, (Date.now() - started) / 1000);
+			process.stdout.write(`\r${done} imported, ${skipped} skipped, ${failed} failed of ${total - imported.size} to do (${rate.toFixed(1)}/s)   `);
+		},
+	});
+	console.log(`\n\n${summary.total} messages in file, ${summary.present} already imported, ${summary.waves} waves.`);
+	for (const [key, count] of Object.entries(summary.destinations).sort((a, b) => b[1] - a[1])) console.log(`  ${String(count).padStart(7)}  ${key}`);
+	if (summary.ignored) console.log(`  ${summary.ignored} spam/trash messages skipped by option`);
+	if (summary.tooLarge) console.log(`  ${summary.tooLarge} messages over 24 MB skipped (Mailflare's upload size limit)`);
+	if (values["dry-run"]) return;
+	console.log(`Imported ${summary.imported}, skipped ${summary.skipped} (already present), failed ${summary.failed}.${summary.stopped ? " Stopped early; run the same command to continue." : ""}`);
+	for (const error of summary.errors.slice(0, 20)) console.log(`  ${error}`);
+}
+
 async function main() {
 	const { values } = parseArgs({
 		options: {
@@ -159,6 +199,8 @@ async function main() {
 			"skip-spam": { type: "boolean", default: false },
 			"skip-trash": { type: "boolean", default: false },
 			"start-at": { type: "string", default: "0" },
+			parallel: { type: "string" },
+			"skip-ids": { type: "string" },
 		},
 	});
 	if (!values.file) throw new Error("--file is required");
@@ -175,6 +217,8 @@ async function main() {
 		mailboxId = (await client.findMailbox(values.mailbox)).id;
 		console.log(`Importing ${values.file} (${formatBytes(fileSize)}) into ${values.mailbox} (${mailboxId})`);
 	}
+
+	if (values.parallel) return importInParallel(values, client, mailboxId);
 
 	let readBytes = 0;
 	async function* countBytes(stream) {
