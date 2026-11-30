@@ -20,6 +20,7 @@ await build({
 			export { folderSchema } from "./src/lib/validators.ts";
 			export * from "./src/lib/folders/tree-utils.ts";
 			export { stepItem } from "./src/components/reorderable-list-utils.ts";
+			export { GET as getOrder, PUT as putOrder } from "./src/app/api/settings/folder-order/route.ts";
 			export { folderNodeUnread } from "./src/components/folder-nav-tree-utils.ts";
 		`,
 		resolveDir: root,
@@ -150,4 +151,26 @@ test("the API renames and deletes trees, and refuses other accounts", async (t) 
 	const deleted = await call(lib.DELETE, "DELETE", { id: "uni", mailboxId: "m" });
 	assert.equal(deleted.status, 200);
 	assert.deepEqual(Object.keys(folderNames()).sort(), ["foreign", "unix"]);
+});
+
+test("the folder order is saved per user and level, and works before its migration", async (t) => {
+	const { env, database } = await fixture(t);
+	const previous = globalThis.__mailflareNodeEnv;
+	globalThis.__mailflareNodeEnv = { ...env, APP_URL: "https://app.test" };
+	t.after(() => { globalThis.__mailflareNodeEnv = previous; });
+	const tokens = { u: await lib.createSession(env, "u"), v: await lib.createSession(env, "v") };
+	const request = (user, body) => new Request("https://app.test/api/settings/folder-order", { method: body ? "PUT" : "GET", headers: { Authorization: `Bearer ${tokens[user] ?? "bad"}`, "Content-Type": "application/json" }, body: body && JSON.stringify(body) });
+	const orders = async (user) => (await (await lib.getOrder(request(user))).json()).orders;
+	assert.deepEqual(await orders("u"), {});
+	assert.equal((await lib.putOrder(request("u", { parentId: "", ids: ["unix", "uni"] }))).status, 200);
+	assert.equal((await lib.putOrder(request("u", { parentId: "uni", ids: ["rwth"] }))).status, 200);
+	assert.equal((await lib.putOrder(request("u", { parentId: "", ids: ["uni", "unix"] }))).status, 200);
+	assert.equal((await lib.putOrder(request("v", { parentId: "", ids: ["x"] }))).status, 200);
+	assert.deepEqual(await orders("u"), { "": ["uni", "unix"], uni: ["rwth"] });
+	assert.deepEqual(await orders("v"), { "": ["x"] });
+	assert.equal((await lib.putOrder(request("u", { parentId: "", ids: "no" }))).status, 400);
+	assert.equal((await lib.putOrder(request("nobody", { parentId: "", ids: [] }))).status, 401);
+	database.db.exec("DROP TABLE user_folder_orders");
+	assert.equal(await orders("u"), null);
+	assert.equal((await lib.putOrder(request("u", { parentId: "", ids: [] }))).status, 409);
 });

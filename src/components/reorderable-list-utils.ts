@@ -60,10 +60,15 @@ export function stepItem(layout: ReorderableLayout, listId: string, id: string, 
 	return { ...layout, [listId]: next };
 }
 
-/** Moves an item of a saved list one place without dragging; `ids` is the list's default order. */
-export function stepStoredItem(storageKey: string, listId: string, ids: string[], id: string, step: -1 | 1) {
+/** Replaces a saved layout and tells the list showing it. */
+export function storeLayout(storageKey: string, layout: ReorderableLayout) {
+	writeStorage(storageKey, layout);
+	window.dispatchEvent(new CustomEvent(LAYOUT_CHANGED_EVENT, { detail: { storageKey, layout } }));
+}
+
+/** Moves an item of a saved list one place without dragging; `ids` is the list's default order. Returns the new layout. */
+export function stepStoredItem(storageKey: string, listId: string, ids: string[], id: string, step: -1 | 1): ReorderableLayout | null {
 	const next = stepItem(resolveLayout({ [listId]: ids }, readStorage<ReorderableLayout>(storageKey, {})), listId, id, step);
-	if (!next) return;
-	writeStorage(storageKey, next);
-	window.dispatchEvent(new CustomEvent(LAYOUT_CHANGED_EVENT, { detail: { storageKey, layout: next } }));
+	if (next) storeLayout(storageKey, next);
+	return next;
 }

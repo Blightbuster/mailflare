@@ -392,6 +392,12 @@ export const folderDeleteSchema = z.object({
 	mailboxId: z.string().min(1),
 });
 
+/** `parentId` is part of a key, which MySQL limits to 191 characters. */
+export const folderOrderSchema = z.object({
+	parentId: z.string().max(120),
+	ids: z.array(z.string().min(1).max(300)).max(1000),
+});
+
 /** Proof of identity for changing where password-reset or forwarded mail goes. */
 const recoveryProofFields = {
 	password: z.string().min(1).max(1024).optional(),

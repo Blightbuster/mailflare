@@ -582,6 +582,14 @@
         "CREATE TABLE \"domain_deletions\" (\n\t\"domain_id\" text PRIMARY KEY NOT NULL,\n\t\"plan\" text NOT NULL,\n\t\"delete_after\" bigint NOT NULL,\n\t\"started_at\" bigint,\n\t\"error\" text,\n\t\"created_at\" bigint NOT NULL\n);",
         "ALTER TABLE \"domain_deletions\" ADD CONSTRAINT \"domain_deletions_domain_id_domains_id_fk\" FOREIGN KEY (\"domain_id\") REFERENCES \"public\".\"domains\"(\"id\") ON DELETE cascade ON UPDATE no action;"
       ]
+    },
+    {
+      "name": "0031_user_folder_orders.sql",
+      "statements": [
+        "CREATE TABLE \"user_folder_orders\" (\n\t\"id\" text PRIMARY KEY NOT NULL,\n\t\"user_id\" text NOT NULL,\n\t\"parent_id\" text NOT NULL,\n\t\"folder_ids\" text NOT NULL,\n\t\"updated_at\" bigint NOT NULL\n);",
+        "ALTER TABLE \"user_folder_orders\" ADD CONSTRAINT \"user_folder_orders_user_id_users_id_fk\" FOREIGN KEY (\"user_id\") REFERENCES \"public\".\"users\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+        "CREATE INDEX \"user_folder_orders_user_idx\" ON \"user_folder_orders\" USING btree (\"user_id\");"
+      ]
     }
   ]
 }

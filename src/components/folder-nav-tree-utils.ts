@@ -1,4 +1,7 @@
+import type { FolderOrders } from "@/lib/folders/order-types";
 import type { FolderLike, FolderTreeNode } from "@/lib/folders/tree-types";
+import { readStorage, storeLayout } from "./reorderable-list-utils";
+import type { ReorderableLayout } from "./reorderable-list-types";
 
 /** Stable id of a row in the saved folder order. */
 export function folderNodeId<T extends FolderLike>(node: FolderTreeNode<T>): string {
@@ -18,7 +21,37 @@ export function folderNodeUnread<T extends FolderLike>(node: FolderTreeNode<T>, 
 /** The list id inside every saved folder order. */
 export const FOLDER_LIST_ID = "folders";
 
-/** Where the order of a folder's subfolders is saved; without a parent, that of the top level. */
-export function folderOrderKey<T extends FolderLike>(parent?: FolderTreeNode<T>): string {
-	return parent ? `mailflare:nav:layout:folders:${folderNodeId(parent)}` : "mailflare:nav:layout:folders";
+const ORDER_KEY = "mailflare:nav:layout:folders";
+
+/** The level a folder's subfolders are on; "" is the top level. */
+export function folderLevelId<T extends FolderLike>(parent?: FolderTreeNode<T>): string {
+	return parent ? folderNodeId(parent) : "";
+}
+
+/** Where this browser keeps the order of a level. */
+export function folderOrderKey(levelId: string): string {
+	return levelId ? `${ORDER_KEY}:${levelId}` : ORDER_KEY;
+}
+
+/** Every level of the tree that has rows. */
+export function folderLevelIds<T extends FolderLike>(roots: FolderTreeNode<T>[]): string[] {
+	const below = (node: FolderTreeNode<T>): string[] => (node.children.length > 0 ? [folderLevelId(node), ...node.children.flatMap(below)] : []);
+	return ["", ...roots.flatMap(below)];
+}
+
+/**
+ * Brings this browser's orders in line with the account's. A level the account knows replaces the local one; a level
+ * only this browser has ordered is returned so it can be saved, which carries over orders from before they were synced.
+ */
+export function syncFolderOrders(remote: FolderOrders, levelIds: string[]): { levelId: string; ids: string[] }[] {
+	const missing: { levelId: string; ids: string[] }[] = [];
+	for (const levelId of new Set([...levelIds, ...Object.keys(remote)])) {
+		const key = folderOrderKey(levelId);
+		const local = readStorage<ReorderableLayout>(key, {})[FOLDER_LIST_ID];
+		const ids = remote[levelId];
+		if (!ids) {
+			if (local?.length) missing.push({ levelId, ids: local });
+		} else if (JSON.stringify(local) !== JSON.stringify(ids)) storeLayout(key, { [FOLDER_LIST_ID]: ids });
+	}
+	return missing;
 }

@@ -17,7 +17,7 @@ const CANCEL_DISTANCE = 6;
 // it will land; nothing moves until you let go. Lists can hand items to each other through the
 // `before` row between them. Lists nest: an item may hold a list of its own, and each list only
 // moves its own rows.
-export function ReorderableList({ lists, storageKey, enabled = true }: ReorderableListProps) {
+export function ReorderableList({ lists, storageKey, enabled = true, onLayoutChange }: ReorderableListProps) {
 	// Storage is read after hydration so the server and first client render agree.
 	const hydrated = useSyncExternalStore(subscribeNothing, hydratedOnClient, hydratedOnServer);
 	const [saved, setSaved] = useState<{ key: string; layout: ReorderableLayout } | null>(null);
@@ -27,11 +27,11 @@ export function ReorderableList({ lists, storageKey, enabled = true }: Reorderab
 	const containerRef = useRef<HTMLDivElement | null>(null);
 	const hold = useRef<{ timer: number; x: number; y: number } | null>(null);
 	const suppressClick = useRef(false);
-	const latest = useRef({ layout: {} as ReorderableLayout, target: null as ReorderableDropTarget | null });
+	const latest = useRef({ layout: {} as ReorderableLayout, target: null as ReorderableDropTarget | null, onLayoutChange });
 
 	const layout = resolveLayout(Object.fromEntries(lists.map((list) => [list.id, list.items.map((item) => item.id)])), stored);
 	const nodes = new Map(lists.flatMap((list) => list.items.map((item) => [item.id, item.node] as const)));
-	useEffect(() => { latest.current.layout = layout; latest.current.target = target; });
+	useEffect(() => { latest.current.layout = layout; latest.current.target = target; latest.current.onLayoutChange = onLayoutChange; });
 
 	const dragId = drag?.id ?? null;
 	useEffect(() => {
@@ -75,6 +75,7 @@ export function ReorderableList({ lists, storageKey, enabled = true }: Reorderab
 				const next = moveItem(latest.current.layout, dragId, drop.listId, drop.beforeId);
 				setSaved({ key: storageKey, layout: next });
 				writeStorage(storageKey, next);
+				latest.current.onLayoutChange?.(next);
 			}
 			setDrag(null);
 			setTarget(null);

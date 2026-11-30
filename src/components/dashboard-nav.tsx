@@ -38,6 +38,7 @@ import { useMessageCounts } from "@/hooks/use-message-counts";
 import { hasActivePromotions } from "@/lib/promotions/ui-utils";
 import { AUTH_SESSION_CHANGED_EVENT, authFetch } from "@/lib/auth/client";
 import { buildFolderTree, folderDisplayPath, folderLabel, folderOptions, folderParentPath, isFolderDescendant, joinFolderPath } from "@/lib/folders/tree-utils";
+import { loadFolderOrders, saveFolderOrderRemote } from "@/lib/folders/order-client";
 import { getMailboxFolders, invalidateFolderCache } from "@/lib/folders/client";
 import {
   DEFAULT_FOLDER_COLOR,
@@ -47,7 +48,7 @@ import type { FolderColor } from "@/lib/folders/types";
 import { cn } from "@/lib/utils";
 import { NavItem } from "./components-nav";
 import { FolderNavTree } from "./folder-nav-tree";
-import { FOLDER_LIST_ID, folderNodeId, folderOrderKey, treeContainsFolder } from "./folder-nav-tree-utils";
+import { FOLDER_LIST_ID, folderLevelIds, folderNodeId, folderOrderKey, syncFolderOrders, treeContainsFolder } from "./folder-nav-tree-utils";
 import type { NavLink } from "./components-nav-types";
 import type { CustomFolder } from "./dashboard-nav-types";
 import {
@@ -236,6 +237,27 @@ export function DashboardNav({ className }: { className?: string }) {
       cancelled = true;
     };
   }, [selectedMailbox?.id]);
+
+  // The order belongs to the account. Coming back to the tab picks up changes from another device.
+  useEffect(() => {
+    if (folders.length === 0) return;
+    let cancelled = false;
+    const sync = () => {
+      if (document.visibilityState !== "visible") return;
+      loadFolderOrders()
+        .then((orders) => {
+          if (cancelled || !orders) return;
+          for (const { levelId, ids } of syncFolderOrders(orders, folderLevelIds(buildFolderTree(folders)))) saveFolderOrderRemote(levelId, ids);
+        })
+        .catch(() => {});
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      cancelled = true;
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [folders]);
 
   function toggleFolderPath(path: string) {
     const next = collapsedPaths.includes(path) ? collapsedPaths.filter((item) => item !== path) : [...collapsedPaths, path];
@@ -432,7 +454,8 @@ export function DashboardNav({ className }: { className?: string }) {
         </div>
       )}
       {(minimal || foldersSectionOpen) && <ReorderableList
-        storageKey={folderOrderKey()}
+        storageKey={folderOrderKey("")}
+        onLayoutChange={(layout) => saveFolderOrderRemote("", layout[FOLDER_LIST_ID])}
         enabled={!minimal}
         lists={[{
           id: FOLDER_LIST_ID,

@@ -832,6 +832,24 @@ export const userComposePreferences = sqliteTable("user_compose_preferences", {
 });
 
 /**
+ * The order a user gave the folders of one level. `parentId` is the folder they are in, "" for the top level,
+ * or "path:<name>" for a level whose own folder does not exist. One row per level, so levels save independently.
+ */
+export const userFolderOrders = sqliteTable(
+	"user_folder_orders",
+	{
+		/** `<userId>:<parentId>` */
+		id: text("id").primaryKey(),
+		userId: text("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+		parentId: text("parent_id").notNull(),
+		/** JSON array of folder ids. */
+		folderIds: text("folder_ids").notNull(),
+		updatedAt: timestamp("updated_at").notNull().$defaultFn(() => new Date()),
+	},
+	(t) => [index("user_folder_orders_user_idx").on(t.userId)],
+);
+
+/**
  * "Remind me if there is no reply": a sent message whose thread comes back to the
  * inbox at `dueAt` unless an inbound message joined the thread after it.
  */

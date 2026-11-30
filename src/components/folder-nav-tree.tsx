@@ -2,11 +2,12 @@
 
 import { ArrowDown, ArrowUp, ChevronRight, Edit02, Folder, FolderPlus, MoreVertical, Trash2 } from "@/components/icons";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, IconButton } from "@/design-system";
+import { saveFolderOrderRemote } from "@/lib/folders/order-client";
 import { cn } from "@/lib/utils";
 import { NAV_INDENT, NavItem } from "./components-nav";
 import { moveMessagesToCustomFolder } from "./dashboard-nav-utils";
 import type { FolderNavTreeProps } from "./folder-nav-tree-types";
-import { FOLDER_LIST_ID, folderNodeId, folderNodeUnread, folderOrderKey } from "./folder-nav-tree-utils";
+import { FOLDER_LIST_ID, folderLevelId, folderNodeId, folderNodeUnread, folderOrderKey } from "./folder-nav-tree-utils";
 import { useLanguage } from "./language-provider";
 import { ReorderableList } from "./reorderable-list";
 import { stepStoredItem } from "./reorderable-list-utils";
@@ -20,7 +21,11 @@ export function FolderNavTree(props: FolderNavTreeProps) {
 	const collapsed = hasChildren && !flat && collapsedPaths.includes(node.path);
 	const count = folderNodeUnread(node, collapsed, unread);
 
-	const step = (by: -1 | 1) => stepStoredItem(folderOrderKey(parent), FOLDER_LIST_ID, siblings.map(folderNodeId), folderNodeId(node), by);
+	const step = (by: -1 | 1) => {
+		const levelId = folderLevelId(parent);
+		const layout = stepStoredItem(folderOrderKey(levelId), FOLDER_LIST_ID, siblings.map(folderNodeId), folderNodeId(node), by);
+		if (layout) saveFolderOrderRemote(levelId, layout[FOLDER_LIST_ID]);
+	};
 
 	const menu = (
 		// The rows reorder on press-and-hold; a press in this menu (also in its portal) must not start that.
@@ -93,7 +98,8 @@ export function FolderNavTree(props: FolderNavTreeProps) {
 			</div>
 			{hasChildren && !collapsed && (
 				<ReorderableList
-					storageKey={folderOrderKey(node)}
+					storageKey={folderOrderKey(folderLevelId(node))}
+					onLayoutChange={(layout) => saveFolderOrderRemote(folderLevelId(node), layout[FOLDER_LIST_ID])}
 					enabled={!flat}
 					lists={[{
 						id: FOLDER_LIST_ID,
