@@ -18,7 +18,7 @@ import { ensureTrackingToken, getTrackingHostForSender } from "@/lib/tracking/op
 import { setFollowUp } from "@/lib/follow-ups/service";
 import { buildTrackingPixelUrl, injectTrackingPixel, resolveTrackingOrigin } from "@/lib/tracking/open-tracking-utils";
 import { getComposePreferences } from "@/lib/compose/preferences";
-import { getMailboxDomainAddresses } from "@/lib/mailboxes/domain-addresses";
+import { canMailboxSendAs } from "@/lib/mailboxes/domain-addresses";
 import { assertNoSuppressedRecipients, dropSuppressedRecipients } from "@/lib/deliverability/suppression";
 
 export type SendEmailInput = {
@@ -223,7 +223,7 @@ async function deliverEmail(env: CloudflareEnv, delivery: PreparedDelivery): Pro
 			.where(eq(mailboxes.id, mailboxId))
 			.limit(1);
 		const fromAddress = getEmailAddress(from).toLowerCase();
-		if (!mailbox || mailbox.disabled || !(await getMailboxDomainAddresses(db, mailbox)).includes(fromAddress)) {
+		if (!mailbox || mailbox.disabled || !(await canMailboxSendAs(db, mailbox, fromAddress))) {
 			throw new Error("The sender address is no longer available for this mailbox");
 		}
 		// Queued sends can outlive the check in sendEmail: an address may have bounced since.

@@ -4,6 +4,11 @@
 	"main": "./worker.ts",
 	"compatibility_date": "2026-05-20",
 	"keep_vars": true,
+	"vars": {
+		// money.paypal@domain → folder "money/paypal" if it exists, else "money", else "Other".
+		"LOCALPART_FOLDERS": "true",
+		"LOCALPART_FOLDERS_FALLBACK": "Other",
+	},
 	"compatibility_flags": [
 		"nodejs_compat",
 		"global_fetch_strictly_public"
@@ -81,6 +86,7 @@
 		{
 			"binding": "DB",
 			"database_name": "mailflare",
+			"database_id": "3cc4ffcb-10ae-4973-b04c-693d5ab48fa7",
 			"migrations_dir": "drizzle/migrations",
 		},
 	],

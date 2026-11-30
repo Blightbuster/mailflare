@@ -136,3 +136,28 @@ export function joinEmailAddressList(values: string[]): string {
 export function getFirstEmailAddressEntry(value: string | null | undefined): string {
 	return splitEmailAddressList(value)[0] ?? (value ?? "").trim();
 }
+
+/**
+ * Tests addresses against a mailbox's own addresses, where an entry of the form
+ * `*@domain` (a catch-all domain) stands for every address on that domain.
+ */
+export function createOwnAddressMatcher(ownAddresses: string[]): (address: string) => boolean {
+	const exact = new Set<string>();
+	const domains = new Set<string>();
+	for (const entry of ownAddresses) {
+		if (entry.startsWith("*@")) domains.add(entry.slice(2).trim().toLowerCase());
+		else exact.add(normalizeEmailAddress(entry));
+	}
+	return (address) => {
+		const key = normalizeEmailAddress(address);
+		if (!key) return false;
+		if (exact.has(key)) return true;
+		const at = key.lastIndexOf("@");
+		return at > 0 && domains.has(key.slice(at + 1));
+	};
+}
+
+/** The concrete (non-wildcard) entries of a mailbox's own addresses. */
+export function concreteOwnAddresses(ownAddresses: string[]): string[] {
+	return ownAddresses.filter((entry) => !entry.startsWith("*@"));
+}

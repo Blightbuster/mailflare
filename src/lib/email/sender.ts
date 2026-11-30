@@ -3,7 +3,7 @@ import { getDb } from "@/db";
 import { domains, mailboxes, users } from "@/db/schema";
 import { getMailboxAccessLevel } from "@/lib/mailboxes/access";
 import { formatEmailAddress, getEmailAddress } from "@/lib/email/address";
-import { getMailboxAliasForAddress, getMailboxDomainAddresses } from "@/lib/mailboxes/domain-addresses";
+import { canMailboxSendAs, getMailboxAliasForAddress } from "@/lib/mailboxes/domain-addresses";
 import { resolveMailboxDisplayName } from "@/lib/profile/identity-utils";
 
 export async function getAuthorizedSenderAddress(
@@ -45,8 +45,7 @@ export async function getAuthorizedSenderAddress(
 	}
 
 	const requestedAddress = getEmailAddress(input.from);
-	const permittedAddresses = await getMailboxDomainAddresses(db, mailbox);
-	if (!permittedAddresses.includes(requestedAddress.toLowerCase())) {
+	if (!(await canMailboxSendAs(db, mailbox, requestedAddress))) {
 		throw new Error("Sender address does not match the selected mailbox");
 	}
 	const senderAddress = requestedAddress.toLowerCase();

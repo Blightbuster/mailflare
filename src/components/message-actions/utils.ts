@@ -5,7 +5,7 @@ import { throwIfDeleteSkipped } from "@/lib/messages/permanent-delete-utils";
 import { dispatchMessagesChanged } from "@/lib/messages/change-events";
 import { performMessageAction } from "@/lib/messages/actions/client";
 import { isReversibleMessageAction } from "@/lib/messages/actions/definitions";
-import { getEmailAddress, normalizeEmailAddress, splitEmailAddressList } from "@/lib/email/address";
+import { createOwnAddressMatcher, getEmailAddress, normalizeEmailAddress, splitEmailAddressList } from "@/lib/email/address";
 import { isSharedMailDomain } from "@/lib/spam/domain-utils";
 import { getLatestEmailContent } from "@/lib/email/reply-content-utils";
 import { formatUserDate } from "@/lib/time/utils";
@@ -220,12 +220,12 @@ export function getReplyRecipients(
   ownAddresses: string[],
   mode: ReplyMode,
 ): ReplyRecipients {
-  const own = new Set(ownAddresses.map((address) => normalizeEmailAddress(address)));
+  const isOwn = createOwnAddressMatcher(ownAddresses);
   const seen = new Set<string>();
   const unique = (entries: string[], excludeOwn = true) =>
     entries.filter((entry) => {
       const key = normalizeEmailAddress(entry);
-      if (!key || (excludeOwn && own.has(key)) || seen.has(key)) return false;
+      if (!key || (excludeOwn && isOwn(key)) || seen.has(key)) return false;
       seen.add(key);
       return true;
     });

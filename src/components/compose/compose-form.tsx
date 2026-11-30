@@ -12,7 +12,7 @@ import { Select } from "@/components/ui/select";
 import { Tooltip } from "@/components/ui/tooltip";
 import { useSelectedMailbox } from "@/components/mailbox-provider";
 import { authFetch } from "@/lib/auth/client";
-import { formatEmailAddress, getEmailAddress } from "@/lib/email/address";
+import { createOwnAddressMatcher, formatEmailAddress, getEmailAddress } from "@/lib/email/address";
 import { clearMessageDetailCache } from "@/lib/messages/detail-cache";
 import { useCompose } from "@/components/compose/compose-context";
 import { cn } from "@/lib/utils";
@@ -45,6 +45,8 @@ import type { ComposeAttachment, ComposeStoredAttachment, ComposeThreading } fro
 import type { ComposeAttachmentPolicy } from "./attachment-policy-types";
 
 type Toast = { type: "success" | "error"; message: string } | null;
+
+const CUSTOM_FROM_VALUE = "__custom_from__";
 
 export function ComposeForm({
 	mode = "page",
@@ -94,6 +96,9 @@ export function ComposeForm({
 	const [loadedDraftMailboxId, setLoadedDraftMailboxId] = useState<string | null>(null);
 	const [loadedDraftFrom, setLoadedDraftFrom] = useState<string | null>(null);
 	const [selectedFrom, setSelectedFrom] = useState("");
+	// Free-typed From for mailboxes that own a catch-all domain.
+	const [customFromOpen, setCustomFromOpen] = useState(false);
+	const [customFromDraft, setCustomFromDraft] = useState("");
 	const formRef = useRef<HTMLFormElement>(null);
 	useSheetViewport(formRef, mode === "popup");
 	const isPhone = useIsMobile();
@@ -167,17 +172,27 @@ export function ComposeForm({
 		}),
 		[mailboxes],
 	);
+	const catchAllDomains = selectedMailbox?.catchAllDomains;
+	const isCatchAllAddress = useMemo(
+		() => createOwnAddressMatcher((catchAllDomains ?? []).map((domain) => `*@${domain}`)),
+		[catchAllDomains],
+	);
+	const canCustomizeFrom = !!catchAllDomains?.length;
+	const canUseFrom = (address: string) => senderAddresses.includes(address) || isCatchAllAddress(address);
 	// Keep the sender on an address the mailbox can send as. A loaded draft's
 	// sender wins whenever it or the mailbox's addresses change.
 	const [prevSenderSync, setPrevSenderSync] = useState({ loadedDraftFrom, senderAddresses });
 	let nextFrom = selectedFrom;
 	if (loadedDraftFrom !== prevSenderSync.loadedDraftFrom || senderAddresses !== prevSenderSync.senderAddresses) {
 		setPrevSenderSync({ loadedDraftFrom, senderAddresses });
-		if (loadedDraftFrom && senderAddresses.includes(loadedDraftFrom)) nextFrom = loadedDraftFrom;
+		if (loadedDraftFrom && canUseFrom(loadedDraftFrom)) nextFrom = loadedDraftFrom;
 	}
+	// While a custom address is being typed, an empty sender blocks sending.
+	const typingCustomFrom = customFromOpen && canCustomizeFrom;
 	if (!senderAddresses.length) nextFrom = "";
-	else if (!senderAddresses.includes(nextFrom)) nextFrom = senderAddresses[0];
+	else if (!typingCustomFrom && !canUseFrom(nextFrom)) nextFrom = senderAddresses[0];
 	if (nextFrom !== selectedFrom) setSelectedFrom(nextFrom);
+	const showCustomFrom = canCustomizeFrom && (customFromOpen || (!!selectedFrom && !senderAddresses.includes(selectedFrom)));
 	const fromAddr = selectedMailbox && selectedFrom
 		? formatEmailAddress(selectedFrom, selectedMailbox.displayName)
 		: "";
@@ -726,10 +741,24 @@ export function ComposeForm({
 	}
 
 	function selectSender(value: string) {
+		if (value === CUSTOM_FROM_VALUE) {
+			setCustomFromOpen(true);
+			setCustomFromDraft(senderAddresses.includes(selectedFrom) ? "" : selectedFrom);
+			if (senderAddresses.includes(selectedFrom)) setSelectedFrom("");
+			return;
+		}
+		setCustomFromOpen(false);
 		const option = senderOptions.find((item) => `${item.mailbox.id}|${item.address}` === value);
 		if (!option) return;
 		setSelectedFrom(option.address);
 		if (selectedMailbox?.id !== option.mailbox.id) setSelectedMailbox(option.mailbox);
+	}
+
+	function typeCustomFrom(value: string) {
+		setCustomFromOpen(true);
+		setCustomFromDraft(value);
+		const address = value.trim().toLowerCase();
+		setSelectedFrom(isCatchAllAddress(address) || senderAddresses.includes(address) ? address : "");
 	}
 
 	const attachmentContent = (attachments.length > 0 || storedAttachments.length > 0) && (
@@ -849,7 +878,7 @@ export function ComposeForm({
 					<Label htmlFor={`${mode}-from`} className="text-sm text-neutral-500">{t("compose.from")}</Label>
 					<Select
 						id={`${mode}-from`}
-						value={selectedMailbox && selectedFrom ? `${selectedMailbox.id}|${selectedFrom}` : ""}
+						value={showCustomFrom ? CUSTOM_FROM_VALUE : selectedMailbox && selectedFrom ? `${selectedMailbox.id}|${selectedFrom}` : ""}
 						onChange={(event) => selectSender(event.target.value)}
 						// placeholder="Select a mailbox first"
 						required
@@ -861,7 +890,22 @@ export function ComposeForm({
 						{senderOptions.map(({ mailbox, address }) => (
 							<option key={`${mailbox.id}|${address}`} value={`${mailbox.id}|${address}`}>{address}</option>
 						))}
+						{canCustomizeFrom && <option value={CUSTOM_FROM_VALUE}>{t("compose.customFrom")}</option>}
 					</Select>
+					{showCustomFrom && (
+						<Input
+							id={`${mode}-from-custom`}
+							type="email"
+							required
+							autoFocus={customFromOpen}
+							value={customFromOpen ? customFromDraft : selectedFrom}
+							onChange={(event) => typeCustomFrom(event.target.value)}
+							placeholder={`anything@${catchAllDomains?.[0] ?? ""}`}
+							aria-invalid={!selectedFrom}
+							title={t("compose.customFromHint", { domains: (catchAllDomains ?? []).join(", ") })}
+							className={cn("h-8 flex-1 text-sm", !selectedFrom && "border-red-400")}
+						/>
+					)}
 				</div>
 				<RecipientInput
 					id={`${mode}-to`}

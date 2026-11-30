@@ -1,6 +1,6 @@
 import { authFetch } from "@/lib/auth/client";
 import { fetchCachedMessageDetail, getCachedMessageDetail } from "@/lib/messages/detail-cache";
-import { getEmailAddress, getEmailAddressList, normalizeEmailAddress } from "@/lib/email/address";
+import { concreteOwnAddresses, createOwnAddressMatcher, getEmailAddress, getEmailAddressList } from "@/lib/email/address";
 import { formatRecipientAddressList } from "@/lib/email/recipient-display";
 import { getDisplayNameForAddress } from "@/lib/contacts/utils";
 import { htmlToReadableText, splitRepliedEmailContent } from "@/lib/email/reply-content-utils";
@@ -42,9 +42,14 @@ export function getMessageHeaderParties(message: Message, currentAccountName?: s
  */
 export function getOwnAddressForMessage(message: Message, ownAddresses: string[]): string {
 	if (message.direction === "outbound") return getEmailAddress(message.fromAddr);
-	const own = new Set(ownAddresses.map((address) => normalizeEmailAddress(address)));
+	const isOwn = createOwnAddressMatcher(ownAddresses);
+	const concrete = concreteOwnAddresses(ownAddresses);
 	const listed = [...getEmailAddressList(message.toAddr), ...getEmailAddressList(message.ccAddr)];
-	return listed.find((address) => own.has(address)) ?? ownAddresses[0] ?? getEmailAddress(message.toAddr);
+	// Exact addresses first, so a real alias wins over a catch-all match.
+	return listed.find((address) => concrete.some((own) => createOwnAddressMatcher([own])(address)))
+		?? listed.find(isOwn)
+		?? concrete[0]
+		?? getEmailAddress(message.toAddr);
 }
 
 export function getMessageBodyDisplay(

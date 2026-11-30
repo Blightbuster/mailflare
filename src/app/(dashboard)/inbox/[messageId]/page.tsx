@@ -247,9 +247,13 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
   const fromName = headerParties?.fromName ?? "";
   const fromAddress = headerParties?.fromAddress ?? "";
   const ownAddresses = messageMailbox
-    ? messageMailbox.senderAddresses?.length
-      ? messageMailbox.senderAddresses
-      : [`${messageMailbox.localPart}@${messageMailbox.hostname}`]
+    ? [
+      ...(messageMailbox.senderAddresses?.length
+        ? messageMailbox.senderAddresses
+        : [`${messageMailbox.localPart}@${messageMailbox.hostname}`]),
+      // Catch-all domains: any address on them is ours, so replies keep the alias.
+      ...(messageMailbox.catchAllDomains ?? []).map((domain) => `*@${domain}`),
+    ]
     : [];
   const ownAddress = message ? getOwnAddressForMessage(message, ownAddresses) : "";
   const canUnsubscribe = message?.direction === "inbound" && message.status !== "spam" && !!message.hasUnsubscribe;

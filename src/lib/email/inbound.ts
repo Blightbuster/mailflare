@@ -7,7 +7,7 @@ import { matchReportAddress } from "@/lib/deliverability/report-address";
 import { ingestReportMail, type BatchBudget } from "@/lib/deliverability/ingest";
 import { readTrustedDmarcResult } from "@/lib/spam/analyzers/authentication";
 import { boundParsedEmail } from "@/lib/email/inbound-limits";
-import { resolveInboundAddress, resolveInboxRuleDestination } from "@/lib/email/routing";
+import { isLocalPartFolderSortingEnabled, resolveInboundAddress, resolveInboxRuleDestination, resolveLocalPartFolder } from "@/lib/email/routing";
 import { dispatchWebhooks } from "@/lib/email/webhooks";
 import { getMessageContactNames, upsertContactFromAddress } from "@/lib/contacts/service";
 import { getEmailAddress } from "@/lib/email/address";
@@ -138,6 +138,10 @@ export async function processInboundMessage(
 		content: [parsed.text, parsed.html, snippet].filter(Boolean).join(" "),
 		headers: payload.headers,
 	});
+	// Explicit mailbox rules win; otherwise file by the recipient's local part.
+	if (destination.status === "received" && !destination.folderId && isLocalPartFolderSortingEnabled(env.LOCALPART_FOLDERS)) {
+		destination.folderId = await resolveLocalPartFolder(db, decision.mailbox.mailboxId, payload.to, env.LOCALPART_FOLDERS_FALLBACK);
+	}
 	let spamAnalysis: Awaited<ReturnType<typeof analyzeSpam>> | null = null;
 	let spamAnalysisError: string | null = null;
 	const [owner] = await db.select({ enabled: users.spamProtectionEnabled, strictness: users.spamStrictness }).from(users).where(eq(users.id, decision.mailbox.userId)).limit(1);

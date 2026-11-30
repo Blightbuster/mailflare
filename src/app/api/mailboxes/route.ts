@@ -9,7 +9,7 @@ import { newId } from "@/lib/ids";
 import { getLicenseEntitlements } from "@/lib/licenses/service";
 import { tracksAccountIdentity } from "@/lib/profile/identity-utils";
 import { mailboxSchema } from "@/lib/validators";
-import { ensureMailboxDomainRouting, getMailboxDomainAddresses } from "@/lib/mailboxes/domain-addresses";
+import { ensureMailboxDomainRouting, getMailboxCatchAllHostnames, getMailboxDomainAddresses } from "@/lib/mailboxes/domain-addresses";
 import { normalizeRecipientLocalPart } from "@/lib/email/recipient-address";
 import { ensurePersonalMailbox } from "./utils";
 
@@ -26,6 +26,7 @@ export async function GET(request: Request) {
 				? { displayName: user.name, hasAvatar: !!user.avatarKey }
 				: {}),
 			senderAddresses: await getMailboxDomainAddresses(db, mailbox),
+			catchAllDomains: await getMailboxCatchAllHostnames(db, mailbox.id),
 		}))),
 		canCreateShared: user.role === "admin" && entitlements.canShareMailboxes,
 	});

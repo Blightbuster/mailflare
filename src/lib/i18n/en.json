@@ -272,6 +272,8 @@
 	"compose.close": "Close composer",
 	"compose.from": "From",
 	"compose.selectMailboxFirst": "Select a mailbox first",
+	"compose.customFrom": "Custom address…",
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
 	"compose.to": "To",
 	"compose.toPlaceholder": "Recipients, or \"Maya Chen\" <maya@example.com>",
 	"compose.cc": "Cc",
