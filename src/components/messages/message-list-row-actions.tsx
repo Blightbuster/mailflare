@@ -138,6 +138,14 @@ function MessageListRowActionsComponent({ message, folder = "inbox", folderId, o
 							{primaryAction.icon}
 						</Button>
 					</Tooltip>
+					{/* Moving to Trash can be undone; permanent deletion stays in the menu. */}
+					{canTrash && (
+						<Tooltip label={t("common.trash")}>
+							<Button type="button" variant="round" size="round" onClick={() => void onAction("trash")} aria-label={t("common.trash")}>
+								<Trash2 className="h-4 w-4" />
+							</Button>
+						</Tooltip>
+					)}
 					<MessageActionMenu
 						label={t("common.moreActions")}
 						trigger={

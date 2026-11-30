@@ -254,7 +254,7 @@ test("the compact rail keeps a small primary set and reaches the rest from overf
 
 	assert.ok(button(container, "common.archive"), "archive stays a direct primary action");
 	assert.ok(button(container, "common.moreActions"), "the overflow trigger is discoverable");
-	assert.equal(container.querySelector('button[aria-label="common.trash"]'), null, "destructive trash is not under the row open area");
+	assert.ok(button(container, "common.trash"), "trash is a direct action");
 	assert.equal(container.querySelector('button[aria-label="common.markRead"]'), null, "read is in overflow");
 	assert.equal(container.querySelector('button[aria-label="common.snooze"]'), null, "snooze is in overflow");
 	assert.equal(menuItem(container, "common.trash").dataset.destructive, "true");
@@ -285,7 +285,7 @@ test("folder views make the action that leaves the folder primary", async (t) =>
 	t.after(cleanup);
 
 	assert.ok(button(container, "common.unarchive"), "archived mail offers unarchive as the primary action");
-	assert.equal(container.querySelector('button[aria-label="common.trash"]'), null, "trash stays in the compact overflow");
+	assert.ok(button(container, "common.trash"), "archived mail can be trashed directly");
 	assert.equal(container.querySelector('button[aria-label="common.snooze"]'), null, "archived mail cannot be snoozed");
 	assert.ok(menuItem(container, "common.markRead"));
 	assert.equal([...container.querySelectorAll('[data-testid="action-menu-items"] button')].some((item) => item.textContent.includes("common.snooze")), false);
@@ -310,6 +310,25 @@ test("folder views make the action that leaves the folder primary", async (t) =>
 	await act(async () => button(container, "common.archive").click());
 
 	assert.deepEqual(actions, ["inbox", "inbox", "inbox", "archive"]);
+});
+
+test("the compact rail moves mail to Trash directly but never deletes it for good", async (t) => {
+	const actions = [];
+	const props = { message: message(), onAction: async (action) => { actions.push(action); }, compact: true };
+	const { container, rerender, cleanup } = await renderActions(props);
+	t.after(cleanup);
+
+	for (const view of [{ folder: "inbox" }, { folder: "archived" }, { folder: "snoozed" }, { folder: "inbox", folderId: "folder-1" }]) {
+		await rerender({ ...props, ...view });
+		await act(async () => button(container, "common.trash").click());
+	}
+	assert.deepEqual(actions, ["trash", "trash", "trash", "trash"]);
+
+	for (const folder of ["spam", "trash"]) {
+		await rerender({ ...props, folder });
+		assert.equal(container.querySelector('button[aria-label="common.trash"]'), null);
+		assert.equal(container.querySelector('button[aria-label="common.deleteForever"]'), null, "permanent deletion stays in the overflow");
+	}
 });
 
 test("the snoozed folder offers unsnooze as its primary action", async (t) => {
