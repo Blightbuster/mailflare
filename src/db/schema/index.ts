@@ -603,6 +603,42 @@ export const messageTracking = sqliteTable(
 	(t) => [uniqueIndex("message_tracking_message_idx").on(t.messageId)],
 );
 
+/** The installation's primary domain (one row, id "default"). Kept in its own table so domain queries work before the migration. */
+export const primaryDomain = sqliteTable("primary_domain", {
+	id: text("id").primaryKey(),
+	domainId: text("domain_id").notNull().references(() => domains.id, { onDelete: "cascade" }),
+	updatedAt: timestamp("updated_at").notNull().$defaultFn(() => new Date()),
+});
+
+/**
+ * Domains waiting to be removed, with what happens to each mailbox on them. Not backed up: restoring a
+ * schedule could delete a domain nobody is expecting to lose.
+ */
+export const domainDeletions = sqliteTable("domain_deletions", {
+	domainId: text("domain_id").primaryKey().references(() => domains.id, { onDelete: "cascade" }),
+	/** JSON `DomainDeletionPlan`. */
+	plan: text("plan").notNull(),
+	deleteAfter: timestamp("delete_after").notNull(),
+	/** Set once data is being changed; from then on the removal cannot be cancelled. */
+	startedAt: timestamp("started_at"),
+	/** Why the last run could not go on. */
+	error: text("error"),
+	createdAt: timestamp("created_at").notNull().$defaultFn(() => new Date()),
+});
+
+/** Last answer from a domain's provider (Resend, SES), so the Domains page asks again only on recheck or change. Derived; not backed up. */
+export const domainProviderStates = sqliteTable(
+	"domain_provider_states",
+	{
+		/** `<domain id>:<kind>` */
+		id: text("id").primaryKey(),
+		domainId: text("domain_id").notNull().references(() => domains.id, { onDelete: "cascade" }),
+		value: text("value").notNull(),
+		checkedAt: timestamp("checked_at").notNull().$defaultFn(() => new Date()),
+	},
+	(t) => [index("domain_provider_states_domain_idx").on(t.domainId)],
+);
+
 /** Hostname under a domain that serves its read-receipt pixels, so the pixel matches the sender. Kept out of `domains` so sending works before the migration. */
 export const domainTrackingHosts = sqliteTable(
 	"domain_tracking_hosts",

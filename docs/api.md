@@ -11,7 +11,9 @@ Adding or removing a domain from Mailflare also updates Cloudflare Email Routing
 | `GET /api/domains` | List connected domains |
 | `POST /api/domains` | Connect a domain and configure Cloudflare |
 | `GET /api/domains/[id]` | Get a connected domain |
-| `DELETE /api/domains/[id]` | Remove a domain and clean up its Cloudflare resources; `{ force: true, confirm: "<host>" }` forces it past MTA-STS (see `docs/mta-sts.md`) |
+| `DELETE /api/domains/[id]` | Schedule a domain's removal 7 days ahead (see "Removing a domain"); `{ mailboxes }` says what happens to each mailbox, `{ force: true, confirm: "<host>" }` forces it past MTA-STS (see `docs/mta-sts.md`) |
+| `GET /api/domains/[id]/deletion` | The mailboxes a removal must decide about, and where each can move |
+| `DELETE /api/domains/[id]/deletion` | Cancel a scheduled removal that has not started, or one stuck on a problem |
 | `GET /api/domains/[id]/dns` | View its routing and sending DNS status |
 | `PUT /api/domains/[id]/sending` | Choose the sending provider (`{ provider: "none" \| "cloudflare" \| "resend" \| "ses" }`) |
 | `PUT /api/domains/[id]/receiving` | Choose the receiving provider (same values) |
@@ -26,14 +28,15 @@ The hostname must be the apex of a zone available to the configured Cloudflare c
 
 ### Domain management over the API
 
-The same operations are available to scripts through admin API keys with the `domains` scope, using `Authorization: Bearer <key>`. Create these keys in Admin > API keys. The owner must retain the admin role; personal mail keys from Settings cannot grant domain access.
+The same operations are available to scripts through admin API keys with the `domains` scope, using `Authorization: Bearer <key>`. Create these keys in Admin > API keys, which asks you to confirm it is you. All of an account's keys (API, MCP, admin, device and app passwords, including calendar subscription links) are deleted when its password is changed or reset or its two-step sign-in changes. The owner must retain the admin role; personal mail keys from Settings cannot grant domain access.
 
 | Mailflare route | Purpose |
 | --- | --- |
 | `GET /api/v1/domains` | List connected domains with their DNS status |
 | `POST /api/v1/domains` | Connect a domain and configure Cloudflare (`{ hostname, enableRouting?, enableSending?, replaceMxRecords?, receivingProvider?, sendingProvider? }`; `receivingProvider` defaults to `cloudflare`, and with another value Email Routing is not enabled. `sendingProvider` defaults to `cloudflare` (or `none` when `enableSending` is `false`), and the Cloudflare sending subdomain is only created for `cloudflare`) |
 | `GET /api/v1/domains/[id]` | Get a connected domain |
-| `DELETE /api/v1/domains/[id]` | Remove a domain and clean up its Cloudflare resources; `{ force: true, confirm: "<host>" }` forces it past MTA-STS |
+| `DELETE /api/v1/domains/[id]` | Schedule a domain's removal; same body as the dashboard route |
+| `GET /api/v1/domains/[id]/deletion`, `DELETE /api/v1/domains/[id]/deletion` | Preview the mailbox choices; cancel a scheduled removal |
 | `GET /api/v1/domains/[id]/dns` | View its routing, sending and authentication DNS status |
 | `POST /api/v1/domains/[id]/dns/setup` | Create a missing record (`{ record: "mx" \| "spf" \| "dkim" \| "dmarc" }`) |
 
@@ -101,7 +104,7 @@ Admin API keys cannot read or send mail. Enable **Allow MCP access** when creati
 | `mailboxes` | `POST /api/v1/mailboxes` | Create a mailbox (`{ domainId, localPart, displayName?, type?, ownerUserId? }`) |
 | `mailboxes` | `GET /api/v1/mailboxes/[id]` | Get a managed mailbox |
 | `mailboxes` | `PATCH /api/v1/mailboxes/[id]` | Update mailbox settings |
-| `mailboxes` | `DELETE /api/v1/mailboxes/[id]` | Delete a mailbox and its routing rule |
+| `mailboxes` | `DELETE /api/v1/mailboxes/[id]` | Delete a mailbox and its routing rule (409 for the primary admin's primary mailbox) |
 | `storage` | `GET /api/v1/storage` | Active object storage (R2, Backblaze B2, AWS S3 or local files) |
 | `storage` | `POST /api/v1/storage` | Write, read and delete a test object to verify storage |
 
@@ -206,7 +209,7 @@ Incoming mail that exceeds the attachment count or 25 MB decoded attachment limi
 
 ## JMAP
 
-Mailflare serves [JMAP](https://jmap.io) (RFC 8620 core and RFC 8621 mail, plus submission) so external mail apps can read and send mail. Discovery is at `/.well-known/jmap`, which redirects to `/jmap/session`. Authenticate with an API key that has the `jmap` scope, either as `Authorization: Bearer <key>` or as the password of HTTP Basic auth (the username is ignored; repeated wrong guesses are rate limited; plain HTTP still works but sends the key in the clear, so use HTTPS). Create one under Settings > App passwords: it is a 16-character password limited to the mailboxes you pick, shown once, and you confirm your identity (password and second step, or a passkey) to create it. The page lists each app password with when, how (protocol) and from which IP address it was last used, and revokes it. Changing or resetting your password, changing two-step sign-in, or signing out everywhere revokes every app password, mobile device key and older JMAP-only key; a general API key that adds `jmap` to other scopes is kept. Creating an API key with the `jmap` scope needs the same confirmation.
+Mailflare serves [JMAP](https://jmap.io) (RFC 8620 core and RFC 8621 mail, plus submission) so external mail apps can read and send mail. Discovery is at `/.well-known/jmap`, which redirects to `/jmap/session`. Authenticate with an API key that has the `jmap` scope, either as `Authorization: Bearer <key>` or as the password of HTTP Basic auth (the username is ignored; repeated wrong guesses are rate limited; plain HTTP still works but sends the key in the clear, so use HTTPS). Create one under Settings > App passwords: it is a 16-character password limited to the mailboxes you pick, shown once, and you confirm your identity (password and second step, or a passkey) to create it. The page lists each app password with when, how (protocol) and from which IP address it was last used, and revokes it. Changing or resetting your password, changing two-step sign-in, or signing out everywhere revokes every key on the account: app passwords, mobile device keys and API and MCP keys. Creating an API or MCP key that reaches mail needs the same confirmation (calendar-only keys do not).
 
 The account id is the user id. Each Mailflare mailbox appears as a top-level JMAP Mailbox with system children (`inbox`, `drafts`, `sent`, `archive`, `junk`, `trash`) and one child per user folder; a message belongs to exactly one of them. Supported methods: `Mailbox/get|query|set|changes` (folders only), `Thread/get|changes`, `Email/get|query|set|import|changes`, `SearchSnippet/get`, `Identity/get|set|changes`, `EmailSubmission/get|query|set|changes`, and `Core/echo`. `Email/copy` and `Email/parse` are not implemented. `Email/changes`, `Mailbox/changes` and `Thread/changes` return real deltas; `*/queryChanges`, `Identity/changes` and `EmailSubmission/changes` return `cannotCalculateChanges`, so clients re-query those; `/jmap/eventsource` pushes state changes by polling. `Email/set` creates drafts, updates `$seen` and `$flagged`, moves between mailboxes, and destroys (to Trash first, then permanently). `EmailSubmission/set` sends a draft and reports it destroyed, since the sent copy is a new message. Blob download and upload follow the Session's `downloadUrl` and `uploadUrl`.
 
@@ -216,7 +219,7 @@ The account id is the user id. Each Mailflare mailbox appears as a top-level JMA
 
 ## Password reset, passkeys and two-factor authentication
 
-`POST /api/auth/password-reset/request` with `{ email }` always answers `200 { ok: true }`; when the account exists, is enabled and has a recovery email, a single-use link valid for 30 minutes is mailed there. A passkey-only account can use it to set its first password. `POST /api/auth/password-reset/confirm` with `{ token, password }` sets the password and signs the account out everywhere.
+`POST /api/auth/password-reset/request` with `{ email }` always answers `200 { ok: true }`; when the account exists, is enabled and has a recovery email, a single-use link valid for 30 minutes is mailed there. A passkey-only account can use it to set its first password, and signing in with that password then also requires one of its passkeys. `POST /api/auth/password-reset/confirm` with `{ token, password }` sets the password and signs the account out everywhere.
 
 Passkeys are discoverable WebAuthn credentials. `POST /api/auth/passkey/options` starts a passwordless sign-in and `POST /api/auth/passkey/verify` completes it. Adding a passkey requires a step-up grant and is available under `/api/settings/passkeys/*`. `POST /api/settings/passkeys/check/options` starts a check of an enrolled passkey for the signed-in account, and `POST /api/settings/passkeys/check/verify` returns `{ ok: true, passkeyId }` for the credential the browser presented; a check records last use but grants no security change.
 
@@ -224,9 +227,11 @@ When a second step is required after a password sign-in, `POST /api/auth/login` 
 
 Passkeys satisfy the second step by themselves. Authentication recovery codes belong to the authenticator-app flow; they cannot replace passkeys. When every passkey is lost, an administrator can issue a one-time passkey enrolment link from the account page. For a sole administrator, run `npm run auth:recovery-link -- admin@example.com https://mail.example.com` from a source checkout (the Docker image does not include the script) and send the printed 30-minute link through a trusted channel. With `DATABASE_URL` set it writes the grant directly; without it, the command prints the `wrangler d1 execute DB --remote …` statements to run against the default D1 database. For the default Docker install (SQLite file `mailflare.sqlite` in `DATA_DIR`) the statements are wrapped in `wrangler d1 execute --command "..."`: copy the SQL between the quotes and run it against that file with the `sqlite3` CLI on the host (the image has no `sqlite3`).
 
-Sensitive changes (`passkey.add`, `passkey.remove`, `password.set`, `password.remove`, `mfa.enroll`, `mfa.disable`, `mfa.codes`, `second_factor.toggle`, `profile.recovery_email`, `routing.forward` (creating or retargeting a forward rule to an address that is not a mailbox, alias or catch-all store the user can access, changing the match criteria or copy mailbox of such a rule, or switching a disabled one back on; an unclaimed address on the user's own domain counts as outside), `webhook.change` (creating a webhook, changing its URL, adding events, or switching a disabled one back on), and the administrator actions, including `admin.forwarding_email`) require fresh identity verification. The web client obtains a short-lived step-up grant from `POST /api/auth/step-up` (password plus code where required) or `/api/auth/step-up/options` + `/api/auth/step-up/verify` (passkey). Grants are single-use, bound to the session, action, actor and target account, and become invalid when either account's security configuration changes. The authenticator-management and administrator recovery-link endpoints also accept direct password verification, with an authenticator code or recovery code when required. A change that needs proof answers `401` with `code: "verification_failed"` when the proof is missing or refused; the web screens call these endpoints without the sign-out redirect and open the step-up dialog instead.
+Sensitive changes (`passkey.add`, `passkey.remove`, `password.set`, `password.remove`, `password.change`, `mfa.enroll`, `mfa.disable`, `mfa.codes`, `second_factor.toggle`, `profile.recovery_email`, `routing.forward` (creating or retargeting a forward rule to an address that is not a mailbox, alias or catch-all store the user can access, changing the match criteria or copy mailbox of such a rule, or switching a disabled one back on; an unclaimed address on the user's own domain counts as outside), `webhook.change` (creating a webhook, changing its URL, adding events, or switching a disabled one back on), and the administrator actions, including `admin.forwarding_email` and `admin.transfer_primary`) require fresh identity verification. The web client obtains a short-lived step-up grant from `POST /api/auth/step-up` (password plus code where required) or `/api/auth/step-up/options` + `/api/auth/step-up/verify` (passkey). Grants are single-use, bound to the session, action, actor and target account, and become invalid when either account's security configuration changes. The authenticator-management and administrator recovery-link endpoints also accept direct password verification, with an authenticator code or recovery code when required. A change that needs proof answers `401` with `code: "verification_failed"` when the proof is missing or refused; the web screens call these endpoints without the sign-out redirect and open the step-up dialog instead.
 
 Turning the authenticator app off (`POST /api/settings/mfa/disable`) leaves the second-step requirement as the account had it: a passkey can take over as the second step, but an account that never required one does not start requiring it. Removing the password (`DELETE /api/settings/password`) and removing the authenticator app are separate changes, so a client that moves an account to passkey-only confirms each one on its own.
+
+Changing a password (`PATCH /api/settings/password`) accepts `{ currentPassword, newPassword }`; an account that requires a second step must also send a `password.change` `stepUpToken` or a `code`. Changing sign-in methods also cancels open recovery and password reset links.
 
 Adding a password to a passkey-only account (`POST /api/settings/password`) accepts `{ newPassword, stepUpToken, requireSecondFactor? }`. A single `password.set` grant authorizes saving the password and its selected second-step policy together; omitting `requireSecondFactor` preserves the current policy. The web client asks for this choice after verification but before saving. Choosing to keep only passkeys saves nothing.
 
@@ -253,3 +258,17 @@ Terms combine with AND. Admins can check or rebuild the index with `GET` / `POST
 Mailflare uses a Durable Object WebSocket hub to notify connected users after an inbound message is stored. Mailbox owners, the domain administrator, and delegated users receive events for mailboxes they can access.
 
 The `REALTIME` binding and its migration are declared in `wrangler.jsonc`. When a WebSocket is temporarily unavailable, the app retries the connection and uses a slower refresh until it recovers.
+
+## Removing a domain
+
+Removing a domain is scheduled 7 days ahead. Until then the domain keeps working and the removal can be cancelled. The request must say what happens to every mailbox on the domain, or it is refused with 409 `MAILBOX_CHOICES_REQUIRED`:
+
+```json
+{ "mailboxes": { "mbx_1": { "action": "move", "domainId": "dom_2" }, "mbx_2": { "action": "delete" } } }
+```
+
+- `move` keeps the local part and the mail. The old address stops working, and the owner's login email follows when it was that address.
+- `delete` removes the mailbox and its mail for good.
+- The primary admin's primary mailbox (the first personal mailbox they own) can only be moved.
+
+The scheduled job runs the removal once the date has passed, deleting large mailboxes over several runs. If a choice can no longer be carried out (a new mailbox appeared, or the target address was taken), nothing more happens and the domain shows the reason; cancel it and schedule it again. A removal that is running without a problem cannot be cancelled.
