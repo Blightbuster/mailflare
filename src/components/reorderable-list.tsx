@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
-import { moveItem, readStorage, resolveLayout, writeStorage } from "./reorderable-list-utils";
+import { LAYOUT_CHANGED_EVENT, moveItem, readStorage, resolveLayout, writeStorage } from "./reorderable-list-utils";
 import type { ReorderableDrag, ReorderableDropTarget, ReorderableLayout, ReorderableListProps } from "./reorderable-list-types";
 
 const HOLD_MS = 350;
@@ -15,7 +15,8 @@ const CANCEL_DISTANCE = 6;
 
 // Press and hold an item, then drag it. A ghost follows the pointer and a blue line marks where
 // it will land; nothing moves until you let go. Lists can hand items to each other through the
-// `before` row between them.
+// `before` row between them. Lists nest: an item may hold a list of its own, and each list only
+// moves its own rows.
 export function ReorderableList({ lists, storageKey, enabled = true }: ReorderableListProps) {
 	// Storage is read after hydration so the server and first client render agree.
 	const hydrated = useSyncExternalStore(subscribeNothing, hydratedOnClient, hydratedOnServer);
@@ -39,7 +40,8 @@ export function ReorderableList({ lists, storageKey, enabled = true }: Reorderab
 		if (!container) return;
 
 		function locate(y: number): ReorderableDropTarget | null {
-			const rows = Array.from(container!.querySelectorAll<HTMLElement>("[data-reorder-id], [data-reorder-boundary]"));
+			const rows = Array.from(container!.querySelectorAll<HTMLElement>("[data-reorder-id], [data-reorder-boundary]"))
+				.filter((row) => row.closest("[data-reorder-container]") === container);
 			if (rows.length === 0) return null;
 			const current = latest.current.layout;
 			const hit = rows.find((row) => { const rect = row.getBoundingClientRect(); return y >= rect.top && y <= rect.bottom; })
@@ -96,6 +98,15 @@ export function ReorderableList({ lists, storageKey, enabled = true }: Reorderab
 		};
 	}, [dragId, storageKey]);
 
+	useEffect(() => {
+		const onChange = (event: Event) => {
+			const { storageKey: key, layout: changed } = (event as CustomEvent<{ storageKey: string; layout: ReorderableLayout }>).detail;
+			if (key === storageKey) setSaved({ key, layout: changed });
+		};
+		window.addEventListener(LAYOUT_CHANGED_EVENT, onChange);
+		return () => window.removeEventListener(LAYOUT_CHANGED_EVENT, onChange);
+	}, [storageKey]);
+
 	useEffect(() => () => { if (hold.current) window.clearTimeout(hold.current.timer); }, []);
 
 	function cancelHold() {
@@ -106,6 +117,8 @@ export function ReorderableList({ lists, storageKey, enabled = true }: Reorderab
 
 	function startHold(event: ReactPointerEvent<HTMLDivElement>, id: string) {
 		if (!enabled || event.button !== 0) return;
+		// A press inside a nested list belongs to that list.
+		if ((event.target as Element).closest("[data-reorder-container]") !== containerRef.current) return;
 		cancelHold();
 		const element = event.currentTarget;
 		const { clientX, clientY } = event;
@@ -124,7 +137,7 @@ export function ReorderableList({ lists, storageKey, enabled = true }: Reorderab
 	}
 
 	return (
-		<div ref={containerRef} className={cn("flex shrink-0 flex-col gap-px", drag && "select-none")}>
+		<div ref={containerRef} data-reorder-container="" className={cn("flex shrink-0 flex-col gap-px", drag && "select-none")}>
 			{lists.map((list) => {
 				const ordered = layout[list.id] ?? [];
 				const shown = list.hidden ? [] : list.visibleIds ? list.visibleIds(ordered) : ordered;

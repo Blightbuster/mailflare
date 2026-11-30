@@ -19,6 +19,7 @@ await build({
 			export { createSession } from "./src/lib/auth/session.ts";
 			export { folderSchema } from "./src/lib/validators.ts";
 			export * from "./src/lib/folders/tree-utils.ts";
+			export { stepItem } from "./src/components/reorderable-list-utils.ts";
 			export { folderNodeUnread } from "./src/components/folder-nav-tree-utils.ts";
 		`,
 		resolveDir: root,
@@ -79,6 +80,13 @@ test("a collapsed row counts the unread mail it hides", () => {
 	const [uni] = lib.buildFolderTree(names(["Uni", "Uni/RWTH", "Uni/RWTH/Job"]));
 	assert.equal(lib.folderNodeUnread(uni, false, () => 2), 2);
 	assert.equal(lib.folderNodeUnread(uni, true, () => 2), 6);
+});
+
+test("a folder steps up and down among its siblings only", () => {
+	assert.deepEqual(lib.stepItem({ folders: ["a", "b", "c"] }, "folders", "b", -1), { folders: ["b", "a", "c"] });
+	assert.deepEqual(lib.stepItem({ folders: ["a", "b", "c"] }, "folders", "b", 1), { folders: ["a", "c", "b"] });
+	assert.equal(lib.stepItem({ folders: ["a", "b"] }, "folders", "a", -1), null);
+	assert.equal(lib.stepItem({ folders: ["a", "b"] }, "folders", "b", 1), null);
 });
 
 test("paths are normalized and bounded", () => {

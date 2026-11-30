@@ -3019,6 +3019,8 @@
 	"navigation.parentFolder": "Übergeordneter Ordner",
 	"navigation.noParentFolder": "Keiner (oberste Ebene)",
 	"navigation.createSubfolder": "Neuer Unterordner",
+	"navigation.moveFolderUp": "Nach oben",
+	"navigation.moveFolderDown": "Nach unten",
 	"navigation.deleteFolder": "Ordner löschen",
 	"navigation.deleteFolderFailed": "Der Ordner konnte nicht gelöscht werden",
 	"navigation.deleteFolderConfirm": "Ordner „{name}“ löschen? Seine Nachrichten werden ins Archiv verschoben.",

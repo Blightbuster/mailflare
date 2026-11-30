@@ -47,7 +47,7 @@ import type { FolderColor } from "@/lib/folders/types";
 import { cn } from "@/lib/utils";
 import { NavItem } from "./components-nav";
 import { FolderNavTree } from "./folder-nav-tree";
-import { folderNodeId, treeContainsFolder } from "./folder-nav-tree-utils";
+import { FOLDER_LIST_ID, folderNodeId, folderOrderKey, treeContainsFolder } from "./folder-nav-tree-utils";
 import type { NavLink } from "./components-nav-types";
 import type { CustomFolder } from "./dashboard-nav-types";
 import {
@@ -432,10 +432,10 @@ export function DashboardNav({ className }: { className?: string }) {
         </div>
       )}
       {(minimal || foldersSectionOpen) && <ReorderableList
-        storageKey="mailflare:nav:layout:folders"
+        storageKey={folderOrderKey()}
         enabled={!minimal}
         lists={[{
-          id: "folders",
+          id: FOLDER_LIST_ID,
           visibleIds: (ordered) => {
             if (!foldersOverflow || foldersOpen) return ordered;
             const first = ordered.slice(0, MAX_VISIBLE_FOLDERS);
@@ -448,6 +448,7 @@ export function DashboardNav({ className }: { className?: string }) {
             node: (
               <FolderNavTree
                 node={node}
+                siblings={folderTree}
                 flat={minimal}
                 collapsedPaths={collapsedPaths}
                 unread={(folder) => counts.customFolders[folder.id]?.unread ?? 0}

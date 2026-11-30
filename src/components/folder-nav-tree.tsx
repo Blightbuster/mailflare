@@ -1,22 +1,26 @@
 "use client";
 
-import { ChevronRight, Edit02, Folder, FolderPlus, MoreVertical, Trash2 } from "@/components/icons";
+import { ArrowDown, ArrowUp, ChevronRight, Edit02, Folder, FolderPlus, MoreVertical, Trash2 } from "@/components/icons";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, IconButton } from "@/design-system";
 import { cn } from "@/lib/utils";
 import { NAV_INDENT, NavItem } from "./components-nav";
 import { moveMessagesToCustomFolder } from "./dashboard-nav-utils";
 import type { FolderNavTreeProps } from "./folder-nav-tree-types";
-import { folderNodeId, folderNodeUnread } from "./folder-nav-tree-utils";
+import { FOLDER_LIST_ID, folderNodeId, folderNodeUnread, folderOrderKey } from "./folder-nav-tree-utils";
 import { useLanguage } from "./language-provider";
+import { ReorderableList } from "./reorderable-list";
+import { stepStoredItem } from "./reorderable-list-utils";
 
 /** A folder row with its subfolders below it, to any depth. */
 export function FolderNavTree(props: FolderNavTreeProps) {
-	const { node, flat, collapsedPaths, unread, onToggle, onEdit, onCreateChild, onDelete } = props;
+	const { node, parent, siblings, flat, collapsedPaths, unread, onToggle, onEdit, onCreateChild, onDelete } = props;
 	const { t } = useLanguage();
 	const { folder } = node;
 	const hasChildren = node.children.length > 0;
 	const collapsed = hasChildren && !flat && collapsedPaths.includes(node.path);
 	const count = folderNodeUnread(node, collapsed, unread);
+
+	const step = (by: -1 | 1) => stepStoredItem(folderOrderKey(parent), FOLDER_LIST_ID, siblings.map(folderNodeId), folderNodeId(node), by);
 
 	const menu = (
 		// The rows reorder on press-and-hold; a press in this menu (also in its portal) must not start that.
@@ -33,6 +37,8 @@ export function FolderNavTree(props: FolderNavTreeProps) {
 				<DropdownMenuContent>
 					<DropdownMenuItem icon={<FolderPlus className="h-4 w-4" />} onSelect={() => onCreateChild(node.path)}>{t("navigation.createSubfolder")}</DropdownMenuItem>
 					{folder && <DropdownMenuItem icon={<Edit02 className="h-4 w-4" />} onSelect={() => onEdit(folder)}>{t("navigation.editFolder")}</DropdownMenuItem>}
+					{siblings.length > 1 && <DropdownMenuItem icon={<ArrowUp className="h-4 w-4" />} onSelect={() => step(-1)}>{t("navigation.moveFolderUp")}</DropdownMenuItem>}
+					{siblings.length > 1 && <DropdownMenuItem icon={<ArrowDown className="h-4 w-4" />} onSelect={() => step(1)}>{t("navigation.moveFolderDown")}</DropdownMenuItem>}
 					{folder && <DropdownMenuItem destructive icon={<Trash2 className="h-4 w-4" />} onSelect={() => onDelete(folder)}>{t("navigation.deleteFolder")}</DropdownMenuItem>}
 				</DropdownMenuContent>
 			</DropdownMenu>
@@ -85,7 +91,19 @@ export function FolderNavTree(props: FolderNavTreeProps) {
 					</span>
 				)}
 			</div>
-			{!collapsed && node.children.map((child) => <FolderNavTree {...props} key={folderNodeId(child)} node={child} />)}
+			{hasChildren && !collapsed && (
+				<ReorderableList
+					storageKey={folderOrderKey(node)}
+					enabled={!flat}
+					lists={[{
+						id: FOLDER_LIST_ID,
+						items: node.children.map((child) => ({
+							id: folderNodeId(child),
+							node: <FolderNavTree {...props} node={child} parent={node} siblings={node.children} />,
+						})),
+					}]}
+				/>
+			)}
 		</>
 	);
 }

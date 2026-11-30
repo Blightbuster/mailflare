@@ -14,3 +14,11 @@ export function folderNodeUnread<T extends FolderLike>(node: FolderTreeNode<T>, 
 	const own = node.folder ? unread(node.folder) : 0;
 	return collapsed ? node.children.reduce((total, child) => total + folderNodeUnread(child, true, unread), own) : own;
 }
+
+/** The list id inside every saved folder order. */
+export const FOLDER_LIST_ID = "folders";
+
+/** Where the order of a folder's subfolders is saved; without a parent, that of the top level. */
+export function folderOrderKey<T extends FolderLike>(parent?: FolderTreeNode<T>): string {
+	return parent ? `mailflare:nav:layout:folders:${folderNodeId(parent)}` : "mailflare:nav:layout:folders";
+}
