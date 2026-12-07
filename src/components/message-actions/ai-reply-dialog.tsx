@@ -92,7 +92,7 @@ export function AiReplyDialog({ open, onOpenChange, messageId, onUse }: AiReplyD
 		setError(null);
 	}
 
-	// Ctrl/Cmd+Enter runs the main action of the field: notes (re)write, the change box revises.
+	// Ctrl/Cmd+Enter runs the main action of the field: the notes box writes, the change box revises.
 	function onShortcut(event: KeyboardEvent<HTMLTextAreaElement>, field: "notes" | "change") {
 		if (event.key !== "Enter" || !(event.ctrlKey || event.metaKey)) return;
 		event.preventDefault();
@@ -108,24 +108,26 @@ export function AiReplyDialog({ open, onOpenChange, messageId, onUse }: AiReplyD
 					<DialogDescription>{t("aiReply.description")}</DialogDescription>
 				</DialogHeader>
 				<div className="space-y-4">
-					<Field label={t("aiReply.notesLabel")} htmlFor={`ai-reply-notes-${messageId}`}>
-						<Textarea
-							id={`ai-reply-notes-${messageId}`}
-							rows={draft === null ? 5 : 2}
-							value={notes}
-							autoFocus
-							disabled={pending}
-							placeholder={t("aiReply.notesPlaceholder")}
-							onChange={(event) => setNotes(event.target.value)}
-							onKeyDown={(event) => onShortcut(event, "notes")}
-						/>
-					</Field>
 					{draft === null ? (
-						<div className="flex justify-end">
-							<Button type="button" onClick={write} disabled={pending || !notes.trim()}>
-								{pending ? <><Spinner size="sm" className="mr-2" />{t("aiReply.writing")}</> : t("aiReply.write")}
-							</Button>
-						</div>
+						<>
+							<Field label={t("aiReply.notesLabel")} htmlFor={`ai-reply-notes-${messageId}`}>
+								<Textarea
+									id={`ai-reply-notes-${messageId}`}
+									rows={5}
+									value={notes}
+									autoFocus
+									disabled={pending}
+									placeholder={t("aiReply.notesPlaceholder")}
+									onChange={(event) => setNotes(event.target.value)}
+									onKeyDown={(event) => onShortcut(event, "notes")}
+								/>
+							</Field>
+							<div className="flex justify-end">
+								<Button type="button" onClick={write} disabled={pending || !notes.trim()}>
+									{pending ? <><Spinner size="sm" className="mr-2" />{t("aiReply.writing")}</> : t("aiReply.write")}
+								</Button>
+							</div>
+						</>
 					) : (
 						<>
 							<Field label={t("aiReply.draftLabel")} htmlFor={`ai-reply-draft-${messageId}`}>
