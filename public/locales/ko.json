@@ -3006,5 +3006,19 @@
 	"mtasts.loadFailed": "MTA-STS 데이터를 불러오지 못했습니다.",
 	"domains.forceRemove": "강제 삭제",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "AI 답장",
+	"aiReply.title": "AI로 답장",
+	"aiReply.description": "답장에 담을 내용을 적어 주세요. AI가 이메일을 작성하며, 일반 답장으로 열리기 전에 직접 편집하거나 수정을 요청할 수 있습니다.",
+	"aiReply.notesLabel": "답장에 어떤 내용을 담을까요?",
+	"aiReply.notesPlaceholder": "예: 감사합니다, 화요일 3시 괜찮습니다, 서류를 가져가겠습니다",
+	"aiReply.write": "답장 작성",
+	"aiReply.writing": "작성 중…",
+	"aiReply.draftLabel": "답장",
+	"aiReply.changeLabel": "무엇을 바꿀까요?",
+	"aiReply.changePlaceholder": "예: 더 짧게, 더 격식 있게, 주차도 물어봐 줘",
+	"aiReply.revise": "수정",
+	"aiReply.use": "답장 사용",
+	"aiReply.startOver": "다시 시작",
+	"aiReply.error": "AI가 답장을 작성하지 못했습니다."
 }

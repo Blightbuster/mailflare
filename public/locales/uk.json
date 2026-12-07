@@ -3057,5 +3057,19 @@
 	"mtasts.loadFailed": "Не вдалося завантажити дані MTA-STS.",
 	"domains.forceRemove": "Видалити примусово",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "Відповідь з ШІ",
+	"aiReply.title": "Відповісти з ШІ",
+	"aiReply.description": "Напишіть, що має бути у відповіді. ШІ складе лист, а ви зможете його відредагувати або попросити зміни, перш ніж він відкриється як звичайна відповідь.",
+	"aiReply.notesLabel": "Що має бути у вашій відповіді?",
+	"aiReply.notesPlaceholder": "Наприклад: дякую, вівторок о 15:00 підходить, я принесу документи",
+	"aiReply.write": "Написати відповідь",
+	"aiReply.writing": "Пишу…",
+	"aiReply.draftLabel": "Відповідь",
+	"aiReply.changeLabel": "Що змінити?",
+	"aiReply.changePlaceholder": "Наприклад: коротше, офіційніше, запитайте також про паркування",
+	"aiReply.revise": "Переписати",
+	"aiReply.use": "Використати відповідь",
+	"aiReply.startOver": "Почати знову",
+	"aiReply.error": "ШІ не зміг написати відповідь."
 }

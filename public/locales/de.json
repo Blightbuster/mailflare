@@ -3027,5 +3027,19 @@
 	"navigation.deleteFolderTreeConfirm": "Ordner „{name}“ und seine Unterordner ({count}) löschen? Ihre Nachrichten werden ins Archiv verschoben.",
 	"navigation.folderActions": "Aktionen für {name}",
 	"navigation.expandFolder": "{name} aufklappen",
-	"navigation.collapseFolder": "{name} zuklappen"
+	"navigation.collapseFolder": "{name} zuklappen",
+	"aiReply.button": "KI-Antwort",
+	"aiReply.title": "Mit KI antworten",
+	"aiReply.description": "Schreib, was deine Antwort sagen soll. Die KI formuliert die E-Mail, und du kannst sie bearbeiten oder Änderungen anfordern, bevor sie als normale Antwort geöffnet wird.",
+	"aiReply.notesLabel": "Was soll deine Antwort sagen?",
+	"aiReply.notesPlaceholder": "Zum Beispiel: danke, Dienstag um 15 Uhr passt, ich bringe die Unterlagen mit",
+	"aiReply.write": "Antwort schreiben",
+	"aiReply.writing": "Wird geschrieben…",
+	"aiReply.draftLabel": "Antwort",
+	"aiReply.changeLabel": "Was soll sich ändern?",
+	"aiReply.changePlaceholder": "Zum Beispiel: kürzer, förmlicher, auch nach Parkplätzen fragen",
+	"aiReply.revise": "Überarbeiten",
+	"aiReply.use": "Antwort übernehmen",
+	"aiReply.startOver": "Neu beginnen",
+	"aiReply.error": "Die KI konnte die Antwort nicht schreiben."
 }

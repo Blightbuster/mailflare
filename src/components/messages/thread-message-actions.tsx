@@ -1,8 +1,10 @@
 "use client";
 
 import { createElement, useState } from "react";
-import { Ban, FileCode2, Forward, Mail, MailOpen, MoreVertical, Note, Reply, ReplyAll, Star } from "@/components/icons";
+import { Ban, FileCode2, Forward, Mail, MailOpen, MoreVertical, Note, Reply, ReplyAll, Sparkles, Star } from "@/components/icons";
 import { useCompose } from "@/components/compose/compose-context";
+import { AiReplyDialog } from "@/components/message-actions/ai-reply-dialog";
+import { useAssistantAvailability } from "@/app/(dashboard)/use-assistant-availability";
 import { MessageSourceDialog } from "@/components/messages/message-source-dialog";
 import { getOwnAddressForMessage } from "@/app/(dashboard)/inbox/[messageId]/utils";
 import { useLanguage } from "@/components/language-provider";
@@ -38,6 +40,8 @@ export function ThreadMessageActions({
 	const noteCount = notes?.notes.filter((note) => note.messageId === message.id).length ?? 0;
 	const [starred, setStarred] = useState(message.starred);
 	const [sourceOpen, setSourceOpen] = useState(false);
+	const [aiReplyOpen, setAiReplyOpen] = useState(false);
+	const assistantEnabled = useAssistantAvailability();
 	const [pending, setPending] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 	const canReplyAll = hasAdditionalRecipients(message, ownAddresses);
@@ -64,7 +68,7 @@ export function ThreadMessageActions({
 		}
 	}
 
-	async function onReply(mode: ReplyMode) {
+	async function onReply(mode: ReplyMode, replyText?: string) {
 		setPending(true);
 		setError(null);
 		try {
@@ -76,6 +80,7 @@ export function ThreadMessageActions({
 				bodyText: message.textBody,
 				bodyHtml: message.htmlBody,
 				sentAt: message.createdAt,
+				replyText,
 				recipients: getReplyRecipients(message, ownAddresses, mode),
 				threading: getReplyThreading(message),
 			});
@@ -169,6 +174,9 @@ export function ThreadMessageActions({
 			{!starOnly && (
 				<>
 					<ToolbarButton label={t("message.reply")} disabled={pending} onClick={() => void onReply("reply")} icon={<Reply className="h-4 w-4" />} />
+					{assistantEnabled && (
+						<ToolbarButton label={t("aiReply.button")} disabled={pending} onClick={() => setAiReplyOpen(true)} icon={<Sparkles className="h-4 w-4" />} />
+					)}
 					<DropdownMenu>
 						<DropdownMenuTrigger asChild>
 							<ToolbarButton label={t("common.moreActions")} disabled={pending} icon={<MoreVertical className="h-4 w-4" />} />
@@ -225,6 +233,9 @@ export function ThreadMessageActions({
 						</DropdownMenuContent>
 					</DropdownMenu>
 					<MessageSourceDialog messageId={message.id} open={sourceOpen} onOpenChange={setSourceOpen} />
+					{assistantEnabled && (
+						<AiReplyDialog key={message.id} messageId={message.id} open={aiReplyOpen} onOpenChange={setAiReplyOpen} onUse={(text) => onReply("reply", text)} />
+					)}
 				</>
 			)}
 		</Toolbar>

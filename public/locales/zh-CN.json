@@ -2992,5 +2992,19 @@
 	"mtasts.loadFailed": "无法加载 MTA-STS 数据。",
 	"domains.forceRemove": "强制删除",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "AI 回复",
+	"aiReply.title": "用 AI 回复",
+	"aiReply.description": "写下回复要表达的内容。AI 会撰写邮件，在作为普通回复打开之前，你可以编辑它或要求修改。",
+	"aiReply.notesLabel": "你的回复要说什么？",
+	"aiReply.notesPlaceholder": "例如：谢谢，周二下午 3 点可以，我会带上文件",
+	"aiReply.write": "撰写回复",
+	"aiReply.writing": "正在撰写…",
+	"aiReply.draftLabel": "回复",
+	"aiReply.changeLabel": "需要改什么？",
+	"aiReply.changePlaceholder": "例如：更简短、更正式、顺便问一下停车",
+	"aiReply.revise": "修改",
+	"aiReply.use": "使用此回复",
+	"aiReply.startOver": "重新开始",
+	"aiReply.error": "AI 无法撰写回复。"
 }

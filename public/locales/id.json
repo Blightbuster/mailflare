@@ -2992,5 +2992,19 @@
 	"mtasts.loadFailed": "Tidak dapat memuat data MTA-STS.",
 	"domains.forceRemove": "Hapus paksa",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "Balasan AI",
+	"aiReply.title": "Balas dengan AI",
+	"aiReply.description": "Tulis apa yang harus disampaikan balasan Anda. AI menulis emailnya, dan Anda bisa mengeditnya atau meminta perubahan sebelum dibuka sebagai balasan biasa.",
+	"aiReply.notesLabel": "Apa yang harus disampaikan balasan Anda?",
+	"aiReply.notesPlaceholder": "Misalnya: terima kasih, Selasa jam 3 bisa, saya akan membawa dokumennya",
+	"aiReply.write": "Tulis balasan",
+	"aiReply.writing": "Menulis…",
+	"aiReply.draftLabel": "Balasan",
+	"aiReply.changeLabel": "Apa yang perlu diubah?",
+	"aiReply.changePlaceholder": "Misalnya: lebih singkat, lebih formal, tanyakan juga soal parkir",
+	"aiReply.revise": "Revisi",
+	"aiReply.use": "Gunakan balasan",
+	"aiReply.startOver": "Mulai lagi",
+	"aiReply.error": "AI tidak dapat menulis balasan."
 }

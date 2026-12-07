@@ -3015,5 +3015,19 @@
 	"mtasts.loadFailed": "MTA-STS verileri yüklenemedi.",
 	"domains.forceRemove": "Zorla kaldır",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "Yapay zekâ yanıtı",
+	"aiReply.title": "Yapay zekâ ile yanıtla",
+	"aiReply.description": "Yanıtınızın ne söylemesi gerektiğini yazın. Yapay zekâ e-postayı yazar; normal bir yanıt olarak açılmadan önce düzenleyebilir veya değişiklik isteyebilirsiniz.",
+	"aiReply.notesLabel": "Yanıtınız ne söylemeli?",
+	"aiReply.notesPlaceholder": "Örneğin: teşekkürler, salı saat 15 uygun, belgeleri getireceğim",
+	"aiReply.write": "Yanıtı yaz",
+	"aiReply.writing": "Yazılıyor…",
+	"aiReply.draftLabel": "Yanıt",
+	"aiReply.changeLabel": "Ne değişmeli?",
+	"aiReply.changePlaceholder": "Örneğin: daha kısa, daha resmî, otoparkı da sor",
+	"aiReply.revise": "Düzelt",
+	"aiReply.use": "Yanıtı kullan",
+	"aiReply.startOver": "Baştan başla",
+	"aiReply.error": "Yapay zekâ yanıtı yazamadı."
 }

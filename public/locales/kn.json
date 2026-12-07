@@ -3015,5 +3015,19 @@
 	"mtasts.loadFailed": "MTA-STS ಡೇಟಾವನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",
 	"domains.forceRemove": "ಬಲವಂತವಾಗಿ ತೆಗೆದುಹಾಕಿ",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "AI ಉತ್ತರ",
+	"aiReply.title": "AI ಮೂಲಕ ಉತ್ತರಿಸಿ",
+	"aiReply.description": "ನಿಮ್ಮ ಉತ್ತರ ಏನು ಹೇಳಬೇಕು ಎಂದು ಬರೆಯಿರಿ. AI ಇಮೇಲ್ ಬರೆಯುತ್ತದೆ, ಮತ್ತು ಸಾಮಾನ್ಯ ಉತ್ತರವಾಗಿ ತೆರೆಯುವ ಮೊದಲು ನೀವು ಅದನ್ನು ಸಂಪಾದಿಸಬಹುದು ಅಥವಾ ಬದಲಾವಣೆಗಳನ್ನು ಕೇಳಬಹುದು.",
+	"aiReply.notesLabel": "ನಿಮ್ಮ ಉತ್ತರ ಏನು ಹೇಳಬೇಕು?",
+	"aiReply.notesPlaceholder": "ಉದಾಹರಣೆ: ಧನ್ಯವಾದಗಳು, ಮಂಗಳವಾರ 3 ಗಂಟೆಗೆ ಸರಿ, ನಾನು ದಾಖಲೆಗಳನ್ನು ತರುತ್ತೇನೆ",
+	"aiReply.write": "ಉತ್ತರ ಬರೆಯಿರಿ",
+	"aiReply.writing": "ಬರೆಯಲಾಗುತ್ತಿದೆ…",
+	"aiReply.draftLabel": "ಉತ್ತರ",
+	"aiReply.changeLabel": "ಏನು ಬದಲಾಗಬೇಕು?",
+	"aiReply.changePlaceholder": "ಉದಾಹರಣೆ: ಚಿಕ್ಕದಾಗಿ, ಹೆಚ್ಚು ಔಪಚಾರಿಕವಾಗಿ, ಪಾರ್ಕಿಂಗ್ ಬಗ್ಗೆಯೂ ಕೇಳಿ",
+	"aiReply.revise": "ಪರಿಷ್ಕರಿಸಿ",
+	"aiReply.use": "ಉತ್ತರ ಬಳಸಿ",
+	"aiReply.startOver": "ಮತ್ತೆ ಪ್ರಾರಂಭಿಸಿ",
+	"aiReply.error": "AI ಉತ್ತರವನ್ನು ಬರೆಯಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ."
 }

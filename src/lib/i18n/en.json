@@ -1429,7 +1429,6 @@
 	"dns.dmarc": "Helps prevent email spoofing",
 	"domains.hideDetails": "Hide details",
 	"domains.showDetails": "Show details",
-	"domains.recheckDns": "Recheck DNS",
 	"domains.actionsFor": "Actions for {host}",
 	"domains.removeDomain": "Remove domain",
 	"domains.removeScheduleDescription": "{host} will be removed in {days} days. Until then it keeps working and you can cancel. Then Email Routing is turned off for it, and deleted mailboxes lose all their mail for good.",
@@ -3027,5 +3026,19 @@
 	"mtasts.block.published": "An MTA-STS policy is published for this domain. Turn MTA-STS off (Deliverability, MTA-STS tab) and wait until the removal period ends before deleting the domain.",
 	"mtasts.block.tlsRpt": "TLS reports are on for this domain. Turn them off (Deliverability, TLS reports tab) and remove its _smtp._tls record before deleting the domain.",
 	"mtasts.loadFailed": "Could not load MTA-STS data.",
-	"domains.forceRemove": "Force remove"
+	"domains.forceRemove": "Force remove",
+	"aiReply.button": "AI reply",
+	"aiReply.title": "Reply with AI",
+	"aiReply.description": "Say what your reply should say. The AI writes the email, and you can edit it or ask for changes before it opens as a normal reply.",
+	"aiReply.notesLabel": "What should your reply say?",
+	"aiReply.notesPlaceholder": "For example: thanks, Tuesday at 3 works, I'll bring the documents",
+	"aiReply.write": "Write reply",
+	"aiReply.writing": "Writing…",
+	"aiReply.draftLabel": "Reply",
+	"aiReply.changeLabel": "What should change?",
+	"aiReply.changePlaceholder": "For example: shorter, more formal, also ask about parking",
+	"aiReply.revise": "Revise",
+	"aiReply.use": "Use reply",
+	"aiReply.startOver": "Start over",
+	"aiReply.error": "The AI could not write the reply."
 }

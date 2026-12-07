@@ -3099,5 +3099,19 @@
 	"mtasts.loadFailed": "تعذّر تحميل بيانات MTA-STS.",
 	"domains.forceRemove": "حذف بالقوة",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "رد بالذكاء الاصطناعي",
+	"aiReply.title": "الرد باستخدام الذكاء الاصطناعي",
+	"aiReply.description": "اكتب ما يجب أن يقوله ردك. يكتب الذكاء الاصطناعي الرسالة، ويمكنك تعديلها أو طلب تغييرات قبل فتحها كرد عادي.",
+	"aiReply.notesLabel": "ماذا يجب أن يقول ردك؟",
+	"aiReply.notesPlaceholder": "مثال: شكرًا، يوم الثلاثاء الساعة 3 مناسب، سأحضر المستندات",
+	"aiReply.write": "اكتب الرد",
+	"aiReply.writing": "جارٍ الكتابة…",
+	"aiReply.draftLabel": "الرد",
+	"aiReply.changeLabel": "ما الذي يجب تغييره؟",
+	"aiReply.changePlaceholder": "مثال: أقصر، أكثر رسمية، اسأل أيضًا عن موقف السيارات",
+	"aiReply.revise": "مراجعة",
+	"aiReply.use": "استخدام الرد",
+	"aiReply.startOver": "البدء من جديد",
+	"aiReply.error": "تعذّر على الذكاء الاصطناعي كتابة الرد."
 }

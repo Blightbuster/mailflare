@@ -3015,5 +3015,19 @@
 	"mtasts.loadFailed": "MTA-STS தரவை ஏற்ற இயலவில்லை.",
 	"domains.forceRemove": "கட்டாயமாக நீக்கு",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "AI பதில்",
+	"aiReply.title": "AI மூலம் பதிலளி",
+	"aiReply.description": "உங்கள் பதில் என்ன சொல்ல வேண்டும் என்று எழுதுங்கள். AI மின்னஞ்சலை எழுதும்; சாதாரண பதிலாகத் திறக்கும் முன் நீங்கள் அதைத் திருத்தலாம் அல்லது மாற்றங்களைக் கேட்கலாம்.",
+	"aiReply.notesLabel": "உங்கள் பதில் என்ன சொல்ல வேண்டும்?",
+	"aiReply.notesPlaceholder": "எடுத்துக்காட்டு: நன்றி, செவ்வாய் 3 மணி சரி, ஆவணங்களைக் கொண்டு வருகிறேன்",
+	"aiReply.write": "பதிலை எழுது",
+	"aiReply.writing": "எழுதுகிறது…",
+	"aiReply.draftLabel": "பதில்",
+	"aiReply.changeLabel": "என்ன மாற வேண்டும்?",
+	"aiReply.changePlaceholder": "எடுத்துக்காட்டு: சுருக்கமாக, முறையாக, வாகன நிறுத்தம் பற்றியும் கேள்",
+	"aiReply.revise": "திருத்து",
+	"aiReply.use": "பதிலைப் பயன்படுத்து",
+	"aiReply.startOver": "மீண்டும் தொடங்கு",
+	"aiReply.error": "AI ஆல் பதிலை எழுத முடியவில்லை."
 }

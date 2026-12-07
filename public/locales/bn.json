@@ -3015,5 +3015,19 @@
 	"mtasts.loadFailed": "MTA-STS ডেটা লোড করা যায়নি।",
 	"domains.forceRemove": "জোর করে মুছুন",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "AI উত্তর",
+	"aiReply.title": "AI দিয়ে উত্তর দিন",
+	"aiReply.description": "আপনার উত্তরে কী বলা উচিত তা লিখুন। AI ইমেলটি লেখে, এবং সাধারণ উত্তর হিসেবে খোলার আগে আপনি এটি সম্পাদনা করতে বা পরিবর্তন চাইতে পারেন।",
+	"aiReply.notesLabel": "আপনার উত্তরে কী বলা উচিত?",
+	"aiReply.notesPlaceholder": "যেমন: ধন্যবাদ, মঙ্গলবার ৩টায় সুবিধা হবে, আমি কাগজপত্র নিয়ে আসব",
+	"aiReply.write": "উত্তর লিখুন",
+	"aiReply.writing": "লেখা হচ্ছে…",
+	"aiReply.draftLabel": "উত্তর",
+	"aiReply.changeLabel": "কী পরিবর্তন করা উচিত?",
+	"aiReply.changePlaceholder": "যেমন: ছোট, আরও আনুষ্ঠানিক, পার্কিং সম্পর্কেও জিজ্ঞাসা করুন",
+	"aiReply.revise": "সংশোধন করুন",
+	"aiReply.use": "উত্তর ব্যবহার করুন",
+	"aiReply.startOver": "আবার শুরু করুন",
+	"aiReply.error": "AI উত্তর লিখতে পারেনি।"
 }

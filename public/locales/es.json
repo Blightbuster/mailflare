@@ -3036,5 +3036,19 @@
 	"mtasts.loadFailed": "No se pudieron cargar los datos de MTA-STS.",
 	"domains.forceRemove": "Eliminar a la fuerza",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "Respuesta con IA",
+	"aiReply.title": "Responder con IA",
+	"aiReply.description": "Indica qué debe decir tu respuesta. La IA redacta el correo y puedes editarlo o pedir cambios antes de abrirlo como una respuesta normal.",
+	"aiReply.notesLabel": "¿Qué debe decir tu respuesta?",
+	"aiReply.notesPlaceholder": "Por ejemplo: gracias, el martes a las 15 me va bien, llevaré los documentos",
+	"aiReply.write": "Redactar respuesta",
+	"aiReply.writing": "Redactando…",
+	"aiReply.draftLabel": "Respuesta",
+	"aiReply.changeLabel": "¿Qué debe cambiar?",
+	"aiReply.changePlaceholder": "Por ejemplo: más corto, más formal, pregunta también por el aparcamiento",
+	"aiReply.revise": "Revisar",
+	"aiReply.use": "Usar respuesta",
+	"aiReply.startOver": "Empezar de nuevo",
+	"aiReply.error": "La IA no pudo redactar la respuesta."
 }

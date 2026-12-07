@@ -3015,5 +3015,19 @@
 	"mtasts.loadFailed": "MTA-STS डेटा लोड नहीं हो सका।",
 	"domains.forceRemove": "जबरन हटाएँ",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "AI जवाब",
+	"aiReply.title": "AI से जवाब दें",
+	"aiReply.description": "बताएँ कि आपके जवाब में क्या होना चाहिए। AI ईमेल लिखता है, और सामान्य जवाब के रूप में खुलने से पहले आप उसे बदल सकते हैं या बदलाव माँग सकते हैं।",
+	"aiReply.notesLabel": "आपके जवाब में क्या होना चाहिए?",
+	"aiReply.notesPlaceholder": "उदाहरण: धन्यवाद, मंगलवार 3 बजे ठीक है, मैं दस्तावेज़ ले आऊँगा",
+	"aiReply.write": "जवाब लिखें",
+	"aiReply.writing": "लिखा जा रहा है…",
+	"aiReply.draftLabel": "जवाब",
+	"aiReply.changeLabel": "क्या बदलना चाहिए?",
+	"aiReply.changePlaceholder": "उदाहरण: छोटा, ज़्यादा औपचारिक, पार्किंग के बारे में भी पूछें",
+	"aiReply.revise": "संशोधित करें",
+	"aiReply.use": "जवाब इस्तेमाल करें",
+	"aiReply.startOver": "फिर से शुरू करें",
+	"aiReply.error": "AI जवाब नहीं लिख सका।"
 }

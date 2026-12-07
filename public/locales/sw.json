@@ -3015,5 +3015,19 @@
 	"mtasts.loadFailed": "Imeshindwa kupakia data ya MTA-STS.",
 	"domains.forceRemove": "Ondoa kwa nguvu",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "Jibu la AI",
+	"aiReply.title": "Jibu kwa AI",
+	"aiReply.description": "Andika jibu lako linapaswa kusema nini. AI huandika barua pepe, na unaweza kuihariri au kuomba mabadiliko kabla haijafunguka kama jibu la kawaida.",
+	"aiReply.notesLabel": "Jibu lako linapaswa kusema nini?",
+	"aiReply.notesPlaceholder": "Kwa mfano: asante, Jumanne saa 9 alasiri inafaa, nitaleta nyaraka",
+	"aiReply.write": "Andika jibu",
+	"aiReply.writing": "Inaandika…",
+	"aiReply.draftLabel": "Jibu",
+	"aiReply.changeLabel": "Nini kibadilike?",
+	"aiReply.changePlaceholder": "Kwa mfano: fupi zaidi, rasmi zaidi, uliza pia kuhusu maegesho",
+	"aiReply.revise": "Rekebisha",
+	"aiReply.use": "Tumia jibu",
+	"aiReply.startOver": "Anza upya",
+	"aiReply.error": "AI haikuweza kuandika jibu."
 }

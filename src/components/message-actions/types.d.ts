@@ -63,6 +63,8 @@ export type ReplyDraftInput = {
 	bodyText?: string | null;
 	bodyHtml?: string | null;
 	sentAt?: string | null;
+	/** Plain-text reply written above the quote, e.g. by the AI reply window. */
+	replyText?: string | null;
 	recipients: ReplyRecipients;
 	threading?: {
 		inReplyTo: string | null;

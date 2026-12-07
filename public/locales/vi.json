@@ -2992,5 +2992,19 @@
 	"mtasts.loadFailed": "Không thể tải dữ liệu MTA-STS.",
 	"domains.forceRemove": "Xóa cưỡng bức",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "Trả lời bằng AI",
+	"aiReply.title": "Trả lời bằng AI",
+	"aiReply.description": "Hãy nói thư trả lời cần nói gì. AI sẽ viết email, và bạn có thể sửa hoặc yêu cầu thay đổi trước khi nó mở ra như một thư trả lời bình thường.",
+	"aiReply.notesLabel": "Thư trả lời của bạn cần nói gì?",
+	"aiReply.notesPlaceholder": "Ví dụ: cảm ơn, thứ Ba lúc 15 giờ được, tôi sẽ mang theo giấy tờ",
+	"aiReply.write": "Viết thư trả lời",
+	"aiReply.writing": "Đang viết…",
+	"aiReply.draftLabel": "Thư trả lời",
+	"aiReply.changeLabel": "Cần thay đổi gì?",
+	"aiReply.changePlaceholder": "Ví dụ: ngắn hơn, trang trọng hơn, hỏi thêm về chỗ đỗ xe",
+	"aiReply.revise": "Chỉnh sửa",
+	"aiReply.use": "Dùng thư trả lời",
+	"aiReply.startOver": "Bắt đầu lại",
+	"aiReply.error": "AI không thể viết thư trả lời."
 }

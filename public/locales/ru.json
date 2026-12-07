@@ -3057,5 +3057,19 @@
 	"mtasts.loadFailed": "Не удалось загрузить данные MTA-STS.",
 	"domains.forceRemove": "Удалить принудительно",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "Ответ с ИИ",
+	"aiReply.title": "Ответить с помощью ИИ",
+	"aiReply.description": "Напишите, что должно быть в ответе. ИИ составит письмо, а вы сможете отредактировать его или попросить изменения, прежде чем оно откроется как обычный ответ.",
+	"aiReply.notesLabel": "Что должно быть в вашем ответе?",
+	"aiReply.notesPlaceholder": "Например: спасибо, вторник в 15:00 подходит, я принесу документы",
+	"aiReply.write": "Написать ответ",
+	"aiReply.writing": "Пишу…",
+	"aiReply.draftLabel": "Ответ",
+	"aiReply.changeLabel": "Что изменить?",
+	"aiReply.changePlaceholder": "Например: короче, официальнее, спросите также о парковке",
+	"aiReply.revise": "Переписать",
+	"aiReply.use": "Использовать ответ",
+	"aiReply.startOver": "Начать заново",
+	"aiReply.error": "ИИ не смог написать ответ."
 }

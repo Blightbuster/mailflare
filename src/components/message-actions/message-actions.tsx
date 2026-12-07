@@ -3,7 +3,7 @@
 import { createElement, useCallback, useMemo, useState } from "react";
 import { confirmDestructive, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, Toolbar, ToolbarOverflow, type ToolbarAction } from "@/design-system";
 import { usePathname, useRouter } from "next/navigation";
-import { Archive, ArchiveRestore, Ban, BellOff, Clock, FileCode2, Forward, Inbox, Mail, MailOpen, Note, Reply, ReplyAll, ShieldAlert, ShieldCheck, Tag, Trash2 } from "@/components/icons";
+import { Archive, ArchiveRestore, Ban, BellOff, Clock, FileCode2, Forward, Inbox, Mail, MailOpen, Note, Reply, ReplyAll, ShieldAlert, ShieldCheck, Sparkles, Tag, Trash2 } from "@/components/icons";
 import { useLanguage } from "@/components/language-provider";
 import { useSelectedMailbox } from "@/components/mailbox-provider";
 import { useMessageCounts } from "@/hooks/use-message-counts";
@@ -15,6 +15,8 @@ import { useMessageListVisibility } from "@/components/messages/message-list-vis
 import { useAutoAdvance } from "@/components/messages/message-detail-navigation";
 import { useConversationNotes } from "@/components/messages/conversation-notes-context";
 import { MessageSnoozeDialog } from "./message-snooze-dialog";
+import { AiReplyDialog } from "./ai-reply-dialog";
+import { useAssistantAvailability } from "@/app/(dashboard)/use-assistant-availability";
 import { requestUnsubscribe } from "@/components/messages/unsubscribe-button-utils";
 import { useHotkeys, useShortcuts } from "@/components/shortcuts";
 import type { BulkMessageAction } from "@/app/api/messages/bulk/types";
@@ -73,6 +75,8 @@ export function MessageActions({
 	const [error, setError] = useState<string | null>(null);
 	const [sourceOpen, setSourceOpen] = useState(false);
 	const [snoozeOpen, setSnoozeOpen] = useState(false);
+	const [aiReplyOpen, setAiReplyOpen] = useState(false);
+	const assistantEnabled = useAssistantAvailability();
 
 	const runAction = useCallback(async (action: BulkMessageAction, options: { undo?: boolean } = {}) => {
 		setPendingAction(action);
@@ -121,7 +125,7 @@ export function MessageActions({
 	const canReplyAll = hasAdditionalRecipients(replyable, ownAddresses);
 
 	const sentAt = messageMeta?.createdAt;
-	const handleReply = useCallback(async (mode: ReplyMode) => {
+	const handleReply = useCallback(async (mode: ReplyMode, replyText?: string) => {
 		setPendingAction(mode);
 		setError(null);
 		try {
@@ -133,6 +137,7 @@ export function MessageActions({
 				bodyText,
 				bodyHtml,
 				sentAt,
+				replyText,
 				recipients: getReplyRecipients(replyable, ownAddresses, mode),
 				threading: getReplyThreading(replyable),
 			});
@@ -405,6 +410,15 @@ export function MessageActions({
 		onSelect: () => void handleReply("reply"),
 		group: "secondary",
 	});
+	if (assistantEnabled) {
+		inlineActions.push({
+			id: "aiReply",
+			label: t("aiReply.button"),
+			icon: <Sparkles size={iconSize} />,
+			onSelect: () => setAiReplyOpen(true),
+			group: "secondary",
+		});
+	}
 	if (canReplyAll) {
 		inlineActions.push({
 			id: "replyAll",
@@ -494,6 +508,9 @@ export function MessageActions({
 
 			<MessageSourceDialog messageId={messageId} open={sourceOpen} onOpenChange={setSourceOpen} />
 			<MessageSnoozeDialog messageId={messageId} open={snoozeOpen} onOpenChange={setSnoozeOpen} />
+			{assistantEnabled && (
+				<AiReplyDialog key={messageId} messageId={messageId} open={aiReplyOpen} onOpenChange={setAiReplyOpen} onUse={(text) => handleReply("reply", text)} />
+			)}
 		</Toolbar>
 	);
 }

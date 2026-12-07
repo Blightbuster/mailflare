@@ -2992,5 +2992,19 @@
 	"mtasts.loadFailed": "MTA-STS データを読み込めませんでした。",
 	"domains.forceRemove": "強制削除",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "AI返信",
+	"aiReply.title": "AIで返信",
+	"aiReply.description": "返信で伝えたい内容を書いてください。AIがメールを作成し、通常の返信として開く前に編集したり変更を頼んだりできます。",
+	"aiReply.notesLabel": "返信で何を伝えますか？",
+	"aiReply.notesPlaceholder": "例: ありがとうございます、火曜15時で大丈夫です、書類を持参します",
+	"aiReply.write": "返信を作成",
+	"aiReply.writing": "作成中…",
+	"aiReply.draftLabel": "返信",
+	"aiReply.changeLabel": "何を変更しますか？",
+	"aiReply.changePlaceholder": "例: もっと短く、もっと丁寧に、駐車場についても聞いて",
+	"aiReply.revise": "修正",
+	"aiReply.use": "この返信を使う",
+	"aiReply.startOver": "やり直す",
+	"aiReply.error": "AIが返信を作成できませんでした。"
 }

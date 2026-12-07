@@ -3015,5 +3015,19 @@
 	"mtasts.loadFailed": "MTA-STS ڈیٹا لوڈ نہیں ہو سکا۔",
 	"domains.forceRemove": "زبردستی ہٹائیں",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "AI جواب",
+	"aiReply.title": "AI کے ساتھ جواب دیں",
+	"aiReply.description": "لکھیں کہ آپ کا جواب کیا کہے۔ AI ای میل لکھتا ہے، اور عام جواب کے طور پر کھلنے سے پہلے آپ اس میں ترمیم کر سکتے ہیں یا تبدیلیاں مانگ سکتے ہیں۔",
+	"aiReply.notesLabel": "آپ کا جواب کیا کہے؟",
+	"aiReply.notesPlaceholder": "مثال کے طور پر: شکریہ، منگل 3 بجے ٹھیک ہے، میں دستاویزات لے آؤں گا",
+	"aiReply.write": "جواب لکھیں",
+	"aiReply.writing": "لکھا جا رہا ہے…",
+	"aiReply.draftLabel": "جواب",
+	"aiReply.changeLabel": "کیا بدلنا چاہیے؟",
+	"aiReply.changePlaceholder": "مثال کے طور پر: مختصر، زیادہ رسمی، پارکنگ کے بارے میں بھی پوچھیں",
+	"aiReply.revise": "نظرثانی کریں",
+	"aiReply.use": "جواب استعمال کریں",
+	"aiReply.startOver": "دوبارہ شروع کریں",
+	"aiReply.error": "AI جواب نہیں لکھ سکا۔"
 }

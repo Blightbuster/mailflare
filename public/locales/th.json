@@ -3006,5 +3006,19 @@
 	"mtasts.loadFailed": "ไม่สามารถโหลดข้อมูล MTA-STS ได้",
 	"domains.forceRemove": "ลบแบบบังคับ",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "ตอบกลับด้วย AI",
+	"aiReply.title": "ตอบกลับด้วย AI",
+	"aiReply.description": "บอกว่าคำตอบของคุณควรมีเนื้อหาอะไร AI จะเขียนอีเมลให้ และคุณสามารถแก้ไขหรือขอให้ปรับก่อนที่จะเปิดเป็นการตอบกลับตามปกติ",
+	"aiReply.notesLabel": "คำตอบของคุณควรบอกอะไร",
+	"aiReply.notesPlaceholder": "เช่น ขอบคุณ วันอังคาร 15:00 สะดวก จะนำเอกสารไปด้วย",
+	"aiReply.write": "เขียนคำตอบ",
+	"aiReply.writing": "กำลังเขียน…",
+	"aiReply.draftLabel": "คำตอบ",
+	"aiReply.changeLabel": "ควรเปลี่ยนอะไร",
+	"aiReply.changePlaceholder": "เช่น สั้นลง เป็นทางการมากขึ้น ถามเรื่องที่จอดรถด้วย",
+	"aiReply.revise": "ปรับแก้",
+	"aiReply.use": "ใช้คำตอบนี้",
+	"aiReply.startOver": "เริ่มใหม่",
+	"aiReply.error": "AI เขียนคำตอบไม่สำเร็จ"
 }

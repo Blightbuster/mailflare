@@ -3015,5 +3015,19 @@
 	"mtasts.loadFailed": "Ba a iya loda bayanan MTA-STS ba.",
 	"domains.forceRemove": "Cire da ƙarfi",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "Amsar AI",
+	"aiReply.title": "Amsa da AI",
+	"aiReply.description": "Rubuta abin da amsarka za ta faɗa. AI zai rubuta imel ɗin, kuma za ka iya gyara shi ko neman sauye-sauye kafin ya buɗe a matsayin amsa ta yau da kullum.",
+	"aiReply.notesLabel": "Me amsarka za ta faɗa?",
+	"aiReply.notesPlaceholder": "Misali: na gode, Talata ƙarfe 3 ya dace, zan kawo takardun",
+	"aiReply.write": "Rubuta amsa",
+	"aiReply.writing": "Ana rubutawa…",
+	"aiReply.draftLabel": "Amsa",
+	"aiReply.changeLabel": "Me ya kamata a canza?",
+	"aiReply.changePlaceholder": "Misali: gajarta, ƙara ladabi, kuma tambayi game da wurin ajiye mota",
+	"aiReply.revise": "Gyara",
+	"aiReply.use": "Yi amfani da amsa",
+	"aiReply.startOver": "Sake farawa",
+	"aiReply.error": "AI bai iya rubuta amsar ba."
 }

@@ -3057,5 +3057,19 @@
 	"mtasts.loadFailed": "Nie można wczytać danych MTA-STS.",
 	"domains.forceRemove": "Usuń na siłę",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "Odpowiedź AI",
+	"aiReply.title": "Odpowiedz z AI",
+	"aiReply.description": "Napisz, co ma zawierać odpowiedź. AI zredaguje e-mail, a Ty możesz go edytować lub poprosić o zmiany, zanim otworzy się jako zwykła odpowiedź.",
+	"aiReply.notesLabel": "Co ma zawierać Twoja odpowiedź?",
+	"aiReply.notesPlaceholder": "Na przykład: dziękuję, wtorek o 15 mi pasuje, przyniosę dokumenty",
+	"aiReply.write": "Napisz odpowiedź",
+	"aiReply.writing": "Piszę…",
+	"aiReply.draftLabel": "Odpowiedź",
+	"aiReply.changeLabel": "Co zmienić?",
+	"aiReply.changePlaceholder": "Na przykład: krócej, bardziej formalnie, zapytaj też o parking",
+	"aiReply.revise": "Popraw",
+	"aiReply.use": "Użyj odpowiedzi",
+	"aiReply.startOver": "Zacznij od nowa",
+	"aiReply.error": "AI nie mogła napisać odpowiedzi."
 }

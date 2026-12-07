@@ -3015,5 +3015,19 @@
 	"mtasts.loadFailed": "MTA-STS දත්ත පූරණය කළ නොහැකි විය.",
 	"domains.forceRemove": "බලෙන් ඉවත් කරන්න",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "AI පිළිතුර",
+	"aiReply.title": "AI සමඟ පිළිතුරු දෙන්න",
+	"aiReply.description": "ඔබේ පිළිතුරේ කුමක් කිව යුතුද යන්න ලියන්න. AI ඊමේල් එක ලියයි; සාමාන්‍ය පිළිතුරක් ලෙස විවෘත වීමට පෙර ඔබට එය සංස්කරණය කිරීමට හෝ වෙනස්කම් ඉල්ලීමට හැකිය.",
+	"aiReply.notesLabel": "ඔබේ පිළිතුරේ කුමක් කිව යුතුද?",
+	"aiReply.notesPlaceholder": "උදාහරණ: ස්තූතියි, අඟහරුවාදා 3ට හරි, මම ලේඛන ගෙනෙන්නම්",
+	"aiReply.write": "පිළිතුර ලියන්න",
+	"aiReply.writing": "ලියමින්…",
+	"aiReply.draftLabel": "පිළිතුර",
+	"aiReply.changeLabel": "කුමක් වෙනස් විය යුතුද?",
+	"aiReply.changePlaceholder": "උදාහරණ: කෙටියෙන්, වඩා විධිමත්ව, වාහන නැවැත්වීම ගැනත් අහන්න",
+	"aiReply.revise": "සංශෝධනය කරන්න",
+	"aiReply.use": "පිළිතුර භාවිත කරන්න",
+	"aiReply.startOver": "නැවත අරඹන්න",
+	"aiReply.error": "AI හට පිළිතුර ලිවීමට නොහැකි විය."
 }

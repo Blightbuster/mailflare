@@ -3015,5 +3015,19 @@
 	"mtasts.loadFailed": "MTA-STS ഡാറ്റ ലോഡ് ചെയ്യാൻ കഴിഞ്ഞില്ല.",
 	"domains.forceRemove": "നിർബന്ധമായി നീക്കം ചെയ്യുക",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "AI മറുപടി",
+	"aiReply.title": "AI ഉപയോഗിച്ച് മറുപടി നൽകുക",
+	"aiReply.description": "നിങ്ങളുടെ മറുപടിയിൽ എന്ത് പറയണമെന്ന് എഴുതുക. AI ഇമെയിൽ എഴുതും, സാധാരണ മറുപടിയായി തുറക്കുന്നതിന് മുമ്പ് നിങ്ങൾക്ക് അത് തിരുത്താനോ മാറ്റങ്ങൾ ആവശ്യപ്പെടാനോ കഴിയും.",
+	"aiReply.notesLabel": "നിങ്ങളുടെ മറുപടിയിൽ എന്ത് പറയണം?",
+	"aiReply.notesPlaceholder": "ഉദാഹരണം: നന്ദി, ചൊവ്വാഴ്ച 3 മണി സൗകര്യമാണ്, ഞാൻ രേഖകൾ കൊണ്ടുവരാം",
+	"aiReply.write": "മറുപടി എഴുതുക",
+	"aiReply.writing": "എഴുതുന്നു…",
+	"aiReply.draftLabel": "മറുപടി",
+	"aiReply.changeLabel": "എന്ത് മാറ്റണം?",
+	"aiReply.changePlaceholder": "ഉദാഹരണം: ചുരുക്കി, കൂടുതൽ ഔപചാരികമായി, പാർക്കിംഗിനെക്കുറിച്ചും ചോദിക്കുക",
+	"aiReply.revise": "പരിഷ്കരിക്കുക",
+	"aiReply.use": "മറുപടി ഉപയോഗിക്കുക",
+	"aiReply.startOver": "വീണ്ടും തുടങ്ങുക",
+	"aiReply.error": "AI-ക്ക് മറുപടി എഴുതാനായില്ല."
 }

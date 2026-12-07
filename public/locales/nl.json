@@ -3015,5 +3015,19 @@
 	"mtasts.loadFailed": "Kan MTA-STS-gegevens niet laden.",
 	"domains.forceRemove": "Geforceerd verwijderen",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "AI-antwoord",
+	"aiReply.title": "Antwoorden met AI",
+	"aiReply.description": "Zeg wat je antwoord moet zeggen. De AI schrijft de e-mail en je kunt die bewerken of om wijzigingen vragen voordat hij als normaal antwoord opent.",
+	"aiReply.notesLabel": "Wat moet je antwoord zeggen?",
+	"aiReply.notesPlaceholder": "Bijvoorbeeld: bedankt, dinsdag om 15 uur past, ik neem de documenten mee",
+	"aiReply.write": "Antwoord schrijven",
+	"aiReply.writing": "Bezig met schrijven…",
+	"aiReply.draftLabel": "Antwoord",
+	"aiReply.changeLabel": "Wat moet er veranderen?",
+	"aiReply.changePlaceholder": "Bijvoorbeeld: korter, formeler, vraag ook naar parkeren",
+	"aiReply.revise": "Herzien",
+	"aiReply.use": "Antwoord gebruiken",
+	"aiReply.startOver": "Opnieuw beginnen",
+	"aiReply.error": "De AI kon het antwoord niet schrijven."
 }

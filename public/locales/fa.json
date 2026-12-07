@@ -3015,5 +3015,19 @@
 	"mtasts.loadFailed": "بارگذاری داده‌های MTA-STS ممکن نشد.",
 	"domains.forceRemove": "حذف اجباری",
 	"compose.customFrom": "Custom address…",
-	"compose.customFromHint": "Any address on {domains} that no other mailbox owns"
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "پاسخ با هوش مصنوعی",
+	"aiReply.title": "پاسخ با هوش مصنوعی",
+	"aiReply.description": "بنویسید پاسخ شما چه بگوید. هوش مصنوعی ایمیل را می‌نویسد و می‌توانید پیش از باز شدن آن به‌عنوان پاسخ عادی، ویرایشش کنید یا تغییر بخواهید.",
+	"aiReply.notesLabel": "پاسخ شما چه باید بگوید؟",
+	"aiReply.notesPlaceholder": "مثلاً: ممنون، سه‌شنبه ساعت ۳ مناسب است، مدارک را می‌آورم",
+	"aiReply.write": "نوشتن پاسخ",
+	"aiReply.writing": "در حال نوشتن…",
+	"aiReply.draftLabel": "پاسخ",
+	"aiReply.changeLabel": "چه چیزی باید تغییر کند؟",
+	"aiReply.changePlaceholder": "مثلاً: کوتاه‌تر، رسمی‌تر، درباره پارکینگ هم بپرس",
+	"aiReply.revise": "بازنویسی",
+	"aiReply.use": "استفاده از پاسخ",
+	"aiReply.startOver": "شروع دوباره",
+	"aiReply.error": "هوش مصنوعی نتوانست پاسخ را بنویسد."
 }
