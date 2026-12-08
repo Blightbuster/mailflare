@@ -3029,5 +3029,10 @@
 	"aiReply.revise": "പരിഷ്കരിക്കുക",
 	"aiReply.use": "മറുപടി ഉപയോഗിക്കുക",
 	"aiReply.startOver": "വീണ്ടും തുടങ്ങുക",
-	"aiReply.error": "AI-ക്ക് മറുപടി എഴുതാനായില്ല."
+	"aiReply.error": "AI-ക്ക് മറുപടി എഴുതാനായില്ല.",
+	"settingsPage.inbox.folders": "Folders in Inbox",
+	"settingsPage.inbox.foldersDescription": "The Inbox shows all received mail, including mail sorted into folders.",
+	"settings.inboxFolders.help": "Tick the folders whose mail should stay out of the Inbox. Their mail is still in the folder.",
+	"settings.inboxFolders.none": "This mailbox has no folders yet.",
+	"settings.inboxFolders.error": "The folder setting could not be saved."
 }

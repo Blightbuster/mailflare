@@ -3,6 +3,7 @@ import { eq, desc, and, or, count, isNull, isNotNull, inArray, lte, gt, notInArr
 import type { SQL } from "drizzle-orm";
 import { getEnv } from "@/lib/cloudflare";
 import { getCurrentUser } from "@/lib/auth/cookies";
+import { inboxFolderCondition } from "@/lib/folders/inbox-scope";
 import { getDb } from "@/db";
 import { messageAttachments, messages, outboundJobs } from "@/db/schema";
 import { isInviteAttachment } from "@/lib/calendar/invite-attachment";
@@ -89,10 +90,16 @@ export async function GET(request: Request) {
 		conditions.push(ne(messages.status, "template"));
 	}
 	if (status === "received" && !folderId) {
-		conditions.push(isNull(messages.folderId));
+		const scope = mailboxId ? [mailboxId] : accessibleMailboxIds;
+		// Inbox lists filed mail too, except folders hidden from it; Promotions stays unfiled mail only.
+		if (category) conditions.push(isNull(messages.folderId));
+		else {
+			const filed = await inboxFolderCondition(db, scope);
+			if (filed) conditions.push(filed);
+		}
 		conditions.push(or(isNull(messages.snoozedUntil), lte(messages.snoozedUntil, new Date()))!);
 		// Promotions is its own view, only for mailboxes that turned it on; the Inbox hides what `separate` mailboxes moved there.
-		const hidden = await categoryScopeCondition(db, mailboxId ? [mailboxId] : accessibleMailboxIds, category ? "promotions" : "inbox");
+		const hidden = await categoryScopeCondition(db, scope, category ? "promotions" : "inbox");
 		if (hidden) conditions.push(hidden);
 	}
 	if (starred === "true") {

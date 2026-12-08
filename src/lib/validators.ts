@@ -387,6 +387,12 @@ export const folderUpdateSchema = folderSchema.extend({
 	color: z.enum(FOLDER_COLOR_VALUES),
 });
 
+/** D1 allows 100 bound parameters per statement; the mailbox id takes one. */
+export const folderInboxVisibilitySchema = z.object({
+	mailboxId: z.string().min(1),
+	hiddenIds: z.array(z.string().min(1).max(191)).max(90),
+});
+
 export const folderDeleteSchema = z.object({
 	id: z.string().min(1),
 	mailboxId: z.string().min(1),

@@ -3029,5 +3029,10 @@
 	"aiReply.revise": "திருத்து",
 	"aiReply.use": "பதிலைப் பயன்படுத்து",
 	"aiReply.startOver": "மீண்டும் தொடங்கு",
-	"aiReply.error": "AI ஆல் பதிலை எழுத முடியவில்லை."
+	"aiReply.error": "AI ஆல் பதிலை எழுத முடியவில்லை.",
+	"settingsPage.inbox.folders": "Folders in Inbox",
+	"settingsPage.inbox.foldersDescription": "The Inbox shows all received mail, including mail sorted into folders.",
+	"settings.inboxFolders.help": "Tick the folders whose mail should stay out of the Inbox. Their mail is still in the folder.",
+	"settings.inboxFolders.none": "This mailbox has no folders yet.",
+	"settings.inboxFolders.error": "The folder setting could not be saved."
 }

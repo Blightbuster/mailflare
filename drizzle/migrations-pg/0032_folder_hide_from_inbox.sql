@@ -1,0 +1,1 @@
+ALTER TABLE "folders" ADD COLUMN "hide_from_inbox" boolean DEFAULT false NOT NULL;

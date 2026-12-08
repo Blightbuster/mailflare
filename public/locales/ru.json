@@ -3071,5 +3071,10 @@
 	"aiReply.revise": "Переписать",
 	"aiReply.use": "Использовать ответ",
 	"aiReply.startOver": "Начать заново",
-	"aiReply.error": "ИИ не смог написать ответ."
+	"aiReply.error": "ИИ не смог написать ответ.",
+	"settingsPage.inbox.folders": "Folders in Inbox",
+	"settingsPage.inbox.foldersDescription": "The Inbox shows all received mail, including mail sorted into folders.",
+	"settings.inboxFolders.help": "Tick the folders whose mail should stay out of the Inbox. Their mail is still in the folder.",
+	"settings.inboxFolders.none": "This mailbox has no folders yet.",
+	"settings.inboxFolders.error": "The folder setting could not be saved."
 }

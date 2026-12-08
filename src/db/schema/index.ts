@@ -258,6 +258,8 @@ export const folders = sqliteTable(
 			.references(() => mailboxes.id, { onDelete: "cascade" }),
 		name: text("name").notNull(),
 		color: text("color").notNull().default("#2563eb"),
+		/** Mail filed here stays out of the Inbox, which otherwise lists every received message. */
+		hideFromInbox: bool("hide_from_inbox").notNull().default(false),
 		createdAt: timestamp("created_at")
 			.notNull()
 			.$defaultFn(() => new Date()),

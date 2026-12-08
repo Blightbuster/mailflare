@@ -4,6 +4,7 @@ import type { SQL } from "drizzle-orm";
 import type { AppDatabase } from "@/db";
 import { scheduledMessageCondition } from "@/lib/email/scheduled";
 import { draftsVisibleTo } from "@/lib/email/draft-access";
+import { inboxFolderCondition } from "@/lib/folders/inbox-scope";
 import { getDb } from "@/db";
 import { messages } from "@/db/schema";
 import { getCurrentUser } from "@/lib/auth/cookies";
@@ -55,7 +56,8 @@ export async function GET(request: Request) {
 		conditions.push(eq(messages.direction, "inbound"));
 		conditions.push(eq(messages.status, "received"));
 		if (!folderId) {
-			conditions.push(isNull(messages.folderId));
+			const filed = await inboxFolderCondition(db, scope);
+			if (filed) conditions.push(filed);
 			conditions.push(or(isNull(messages.snoozedUntil), lte(messages.snoozedUntil, new Date()))!);
 			// Same predicate as the list, so reader prev/next never steps onto a row the list hides.
 			const hidden = await categoryScopeCondition(db, scope, "inbox");

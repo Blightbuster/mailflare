@@ -225,6 +225,13 @@
       "when": 1796005242564,
       "tag": "0031_user_folder_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "5",
+      "when": 1796692914106,
+      "tag": "0032_folder_hide_from_inbox",
+      "breakpoints": true
     }
   ]
 }

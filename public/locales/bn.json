@@ -3029,5 +3029,10 @@
 	"aiReply.revise": "সংশোধন করুন",
 	"aiReply.use": "উত্তর ব্যবহার করুন",
 	"aiReply.startOver": "আবার শুরু করুন",
-	"aiReply.error": "AI উত্তর লিখতে পারেনি।"
+	"aiReply.error": "AI উত্তর লিখতে পারেনি।",
+	"settingsPage.inbox.folders": "Folders in Inbox",
+	"settingsPage.inbox.foldersDescription": "The Inbox shows all received mail, including mail sorted into folders.",
+	"settings.inboxFolders.help": "Tick the folders whose mail should stay out of the Inbox. Their mail is still in the folder.",
+	"settings.inboxFolders.none": "This mailbox has no folders yet.",
+	"settings.inboxFolders.error": "The folder setting could not be saved."
 }

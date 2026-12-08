@@ -3006,5 +3006,10 @@
 	"aiReply.revise": "Chỉnh sửa",
 	"aiReply.use": "Dùng thư trả lời",
 	"aiReply.startOver": "Bắt đầu lại",
-	"aiReply.error": "AI không thể viết thư trả lời."
+	"aiReply.error": "AI không thể viết thư trả lời.",
+	"settingsPage.inbox.folders": "Folders in Inbox",
+	"settingsPage.inbox.foldersDescription": "The Inbox shows all received mail, including mail sorted into folders.",
+	"settings.inboxFolders.help": "Tick the folders whose mail should stay out of the Inbox. Their mail is still in the folder.",
+	"settings.inboxFolders.none": "This mailbox has no folders yet.",
+	"settings.inboxFolders.error": "The folder setting could not be saved."
 }

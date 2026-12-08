@@ -2,12 +2,13 @@ import type { MessageCounts, MessageFolder } from "@/hooks/types";
 import type { PromotionMode } from "@/lib/promotions/settings";
 import type { CountableFolder, MessageCountRow } from "./types";
 
-export function getMessageFolder(row: MessageCountRow): CountableFolder {
+/** `hiddenFolderIds` are folders whose mail stays out of the Inbox; mail in any other folder is counted there too. */
+export function getMessageFolder(row: MessageCountRow, hiddenFolderIds: ReadonlySet<string> = new Set()): CountableFolder {
 	if (row.snoozedUntil && row.snoozedUntil > new Date()) return "snoozed";
 	if (row.status === "trash") return "trash";
 	if (row.status === "spam") return "spam";
 	if (row.status === "archived") return "archived";
-	if (row.direction === "inbound" && row.status === "received" && !row.folderId) return "inbox";
+	if (row.direction === "inbound" && row.status === "received" && (!row.folderId || !hiddenFolderIds.has(row.folderId))) return "inbox";
 	if (row.direction === "outbound" && row.status === "sent") return "sent";
 	if (row.direction === "outbound" && row.status === "draft") return "drafts";
 	return null;
@@ -28,14 +29,14 @@ export function createEmptyFolderCounts(): MessageCounts["folders"] {
 	};
 }
 
-export function buildMessageCounts(rows: MessageCountRow[]): MessageCounts {
+export function buildMessageCounts(rows: MessageCountRow[], hiddenFolderIds: ReadonlySet<string> = new Set()): MessageCounts {
 	const folders = createEmptyFolderCounts();
 	const customFolders: MessageCounts["customFolders"] = {};
 	const mailboxMap = new Map<string, { mailboxId: string; total: number; unread: number; inbox: number }>();
 
 	for (const row of rows) {
 		const weight = row.total ?? 1;
-		const folder = getMessageFolder(row);
+		const folder = getMessageFolder(row, hiddenFolderIds);
 		const unread = row.direction === "inbound" && !row.read;
 		if (row.starred) {
 			folders.starred.total += weight;

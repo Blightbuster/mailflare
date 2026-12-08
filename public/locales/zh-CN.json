@@ -3006,5 +3006,10 @@
 	"aiReply.revise": "修改",
 	"aiReply.use": "使用此回复",
 	"aiReply.startOver": "重新开始",
-	"aiReply.error": "AI 无法撰写回复。"
+	"aiReply.error": "AI 无法撰写回复。",
+	"settingsPage.inbox.folders": "Folders in Inbox",
+	"settingsPage.inbox.foldersDescription": "The Inbox shows all received mail, including mail sorted into folders.",
+	"settings.inboxFolders.help": "Tick the folders whose mail should stay out of the Inbox. Their mail is still in the folder.",
+	"settings.inboxFolders.none": "This mailbox has no folders yet.",
+	"settings.inboxFolders.error": "The folder setting could not be saved."
 }

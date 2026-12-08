@@ -694,6 +694,13 @@
       "when": 1795958202000,
       "tag": "0107_user_folder_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 100,
+      "version": "6",
+      "when": 1795958203000,
+      "tag": "0108_folder_hide_from_inbox",
+      "breakpoints": true
     }
   ]
 }

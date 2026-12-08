@@ -8,6 +8,7 @@ import { getEnv } from "@/lib/cloudflare";
 import { scheduledMessageCondition } from "@/lib/email/scheduled";
 import { draftsVisibleTo } from "@/lib/email/draft-access";
 import { activePromotionModes, applyPromotionCounts, buildMessageCounts } from "./utils";
+import { loadInboxHiddenFolderIds } from "@/lib/folders/inbox-scope";
 import { loadPromotionModes } from "@/lib/promotions/settings";
 import { getMailboxAccessLevel, listAccessibleMailboxIds } from "@/lib/mailboxes/access";
 
@@ -67,7 +68,7 @@ export async function GET(request: Request) {
 			messages.snoozedUntil,
 		);
 
-	const counts = buildMessageCounts(rows);
+	const counts = buildMessageCounts(rows, new Set(await loadInboxHiddenFolderIds(db, mailboxIds)));
 	counts.folders.scheduled.total = rows.reduce((total, row) => total + (Number(row.scheduledTotal) || 0), 0);
 
 	// Promotions get their own query, and only for mailboxes that opted in, so the grouped query above is unchanged.

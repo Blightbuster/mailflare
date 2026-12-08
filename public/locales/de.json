@@ -3041,5 +3041,10 @@
 	"aiReply.revise": "Überarbeiten",
 	"aiReply.use": "Antwort übernehmen",
 	"aiReply.startOver": "Neu beginnen",
-	"aiReply.error": "Die KI konnte die Antwort nicht schreiben."
+	"aiReply.error": "Die KI konnte die Antwort nicht schreiben.",
+	"settingsPage.inbox.folders": "Ordner im Posteingang",
+	"settingsPage.inbox.foldersDescription": "Der Posteingang zeigt alle empfangenen Mails, auch die in Ordnern einsortierten.",
+	"settings.inboxFolders.help": "Markiere die Ordner, deren Mails nicht im Posteingang erscheinen sollen. Im Ordner bleiben sie trotzdem.",
+	"settings.inboxFolders.none": "Dieses Postfach hat noch keine Ordner.",
+	"settings.inboxFolders.error": "Die Ordnereinstellung konnte nicht gespeichert werden."
 }

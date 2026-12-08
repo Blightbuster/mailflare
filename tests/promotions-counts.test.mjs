@@ -53,3 +53,22 @@ test("activePromotionModes lists only mailboxes whose mode is not off", () => {
 	assert.deepEqual(activePromotionModes(modes), { a: "show", c: "separate" });
 	assert.deepEqual(activePromotionModes(new Map()), {});
 });
+
+test("Inbox counts filed mail too, except folders hidden from it", () => {
+	const filed = (folderId, read, total) => ({ ...inboxRow("a", read, total), folderId });
+	const counts = buildMessageCounts([inboxRow("a", false, 1), filed("work", false, 2), filed("forward", false, 4), filed("work", true, 3)], new Set(["forward"]));
+	assert.deepEqual(counts.folders.inbox, { total: 6, unread: 3 });
+	assert.deepEqual(counts.customFolders.forward, { total: 4, unread: 4 });
+	assert.deepEqual(counts.customFolders.work, { total: 5, unread: 2 });
+	assert.equal(counts.mailboxes[0].inbox, 6);
+});
+
+test("Inbox lists filed mail and leaves out only hidden folders", async () => {
+	const { readFileSync } = await import("node:fs");
+	const list = readFileSync(join(root, "src/app/api/messages/route.ts"), "utf8");
+	const navigation = readFileSync(join(root, "src/app/api/messages/navigation/route.ts"), "utf8");
+	const counts = readFileSync(join(root, "src/app/api/messages/counts/route.ts"), "utf8");
+	assert.match(list, /inboxFolderCondition\(db, scope\)/);
+	assert.match(navigation, /inboxFolderCondition\(db, scope\)/);
+	assert.match(counts, /loadInboxHiddenFolderIds\(db, mailboxIds\)/);
+});

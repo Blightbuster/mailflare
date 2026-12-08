@@ -1019,6 +1019,12 @@
         "CREATE TABLE `user_folder_orders` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`user_id` text NOT NULL,\n\t`parent_id` text NOT NULL,\n\t`folder_ids` text NOT NULL,\n\t`updated_at` integer NOT NULL,\n\tFOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade\n);",
         "CREATE INDEX `user_folder_orders_user_idx` ON `user_folder_orders` (`user_id`);"
       ]
+    },
+    {
+      "name": "0108_folder_hide_from_inbox.sql",
+      "statements": [
+        "ALTER TABLE `folders` ADD `hide_from_inbox` integer DEFAULT false NOT NULL;"
+      ]
     }
   ]
 }
