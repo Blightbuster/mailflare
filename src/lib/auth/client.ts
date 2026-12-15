@@ -1,5 +1,6 @@
 "use client";
 
+import { fetchWithReadRetry, isRetryableRead } from "./fetch-retry-utils";
 import { getUserTimeZone } from "@/lib/time/utils";
 import { clearUserTimeZonePreference } from "@/lib/time/client";
 import type {
@@ -52,10 +53,13 @@ export function getAuthHeaders(headers?: HeadersInit): Headers {
 
 export async function authFetch(input: RequestInfo | URL, init: AuthFetchOptions = {}): Promise<Response> {
 	const { redirectOnUnauthorized = true, headers, ...requestInit } = init;
-	const response = await fetch(input, {
+	const send = () => fetch(input, {
 		...requestInit,
 		headers: getAuthHeaders(headers),
 	});
+	const response = isRetryableRead(input, requestInit)
+		? await fetchWithReadRetry(send, requestInit.signal)
+		: await send();
 
 	if (response.status === 401 && redirectOnUnauthorized && typeof window !== "undefined") {
 		clearClientSessionToken();
