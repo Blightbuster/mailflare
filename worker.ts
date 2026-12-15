@@ -12,6 +12,7 @@ import {
 	isInboundQueueMessage,
 	isWebhookRetryMessage,
 	settleFailedInboundMessage,
+	shouldRetryWithoutBookmark,
 	withD1BookmarkCookie,
 	withD1ReadSession,
 } from "./worker-utils";
@@ -75,6 +76,16 @@ export default {
 		}
 
 		const response = await runWithD1Session(d1Session?.session, () => vinextHandler.fetch(request, env, ctx));
+		if (d1Session && shouldRetryWithoutBookmark(request, response)) {
+			// See shouldRetryWithoutBookmark: start over on the primary and hand the client a fresh bookmark.
+			console.warn("D1 read failed with the client's bookmark; retrying on a fresh session", { path: requestUrl.pathname, status: response.status });
+			const fresh = withD1ReadSession(rawEnv, request, { ignoreBookmark: true });
+			if (fresh) {
+				const freshEnv = withDatabase(withStorage(fresh.env));
+				const retried = await runWithD1Session(fresh.session, () => vinextHandler.fetch(request, freshEnv, ctx));
+				return withD1BookmarkCookie(request, retried, fresh.session, retried.ok);
+			}
+		}
 		return withD1BookmarkCookie(request, response, d1Session?.session);
 	},
 

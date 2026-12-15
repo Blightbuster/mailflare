@@ -26,7 +26,7 @@ await build({
 });
 
 const { runWithD1Session, getD1Session } = await import(pathToFileURL(join(outDir, "context.mjs")).href);
-const { D1_SESSION_COOKIE, shouldUseD1Session, d1SessionBookmark, withD1ReadSession, withD1BookmarkCookie } = await import(
+const { D1_SESSION_COOKIE, shouldUseD1Session, shouldRetryWithoutBookmark, d1SessionBookmark, withD1ReadSession, withD1BookmarkCookie } = await import(
 	pathToFileURL(join(outDir, "utils.mjs")).href
 );
 
@@ -199,4 +199,21 @@ test("the request's session is visible to getEnv() through async context", async
 	assert.equal(seen, session);
 	assert.equal(getD1Session(), undefined);
 	assert.equal(runWithD1Session(null, () => getD1Session()), undefined);
+});
+
+test("a read that fails on an old bookmark is retried on a fresh primary session with a new cookie", () => {
+	const withCookie = (method) => new Request("https://mail.test/api/messages", { method, headers: { cookie: `${D1_SESSION_COOKIE}=old-bookmark` } });
+	assert.equal(shouldRetryWithoutBookmark(withCookie("GET"), new Response("", { status: 500 })), true);
+	assert.equal(shouldRetryWithoutBookmark(withCookie("GET"), new Response("", { status: 404 })), false);
+	assert.equal(shouldRetryWithoutBookmark(withCookie("POST"), new Response("", { status: 500 })), false);
+	assert.equal(shouldRetryWithoutBookmark(new Request("https://mail.test/api/messages"), new Response("", { status: 500 })), false);
+
+	const opened = [];
+	const env = { DB: { withSession: (constraint) => { opened.push(constraint); return { getBookmark: () => "fresh-bookmark" }; } } };
+	const fresh = withD1ReadSession(env, withCookie("GET"), { ignoreBookmark: true });
+	assert.deepEqual(opened, ["first-primary"]);
+	const kept = withD1BookmarkCookie(withCookie("GET"), new Response("ok"), fresh.session);
+	assert.equal(kept.headers.get("Set-Cookie"), null);
+	const replaced = withD1BookmarkCookie(withCookie("GET"), new Response("ok"), fresh.session, true);
+	assert.match(replaced.headers.get("Set-Cookie"), /mf-d1-bm=fresh-bookmark/);
 });
