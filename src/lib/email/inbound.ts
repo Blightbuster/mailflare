@@ -9,7 +9,7 @@ import { readTrustedDmarcResult } from "@/lib/spam/analyzers/authentication";
 import { boundParsedEmail } from "@/lib/email/inbound-limits";
 import { isLocalPartFolderSortingEnabled, resolveInboundAddress, resolveInboxRuleDestination, resolveLocalPartFolder } from "@/lib/email/routing";
 import { dispatchWebhooks } from "@/lib/email/webhooks";
-import { getMessageContactNames, upsertContactFromAddress } from "@/lib/contacts/service";
+import { getMessageContactNames, hasSenderAvatar, upsertContactFromAddress } from "@/lib/contacts/service";
 import { getEmailAddress } from "@/lib/email/address";
 import { sendMailboxAutoReply } from "@/lib/email/auto-reply";
 import { isOthersDraft } from "@/lib/email/draft-access";
@@ -381,7 +381,7 @@ export async function getMessageWithBodyForUser(env: CloudflareEnv, user: Sessio
 	if (!message?.mailboxId || isOthersDraft(message, user.id)) return null;
 	const access = await getMailboxAccessLevel(db, user, message.mailboxId);
 	if (!access?.canRead) return null;
-	const [scheduledJob, contactNames, attachments, unsubscribe] = await Promise.all([
+	const [scheduledJob, contactNames, attachments, unsubscribe, fromContactHasAvatar] = await Promise.all([
 		message.direction === "outbound" && message.status === "queued"
 			? db
 				.select({ scheduledAt: outboundJobs.scheduledAt })
@@ -392,11 +392,12 @@ export async function getMessageWithBodyForUser(env: CloudflareEnv, user: Sessio
 		getMessageContactNames(env, message.userId, message.fromAddr, message.toAddr),
 		listMessageAttachments(env, messageId),
 		getUnsubscribeUrlFromRawR2Key(env, message.rawR2Key),
+		message.direction === "inbound" ? hasSenderAvatar(env, message.userId, message.fromAddr) : Promise.resolve(false),
 	]);
 	const { rawR2Key, textBody, htmlBody, ...header } = message;
 	void rawR2Key;
 	return {
-		message: { ...header, ...contactNames },
+		message: { ...header, ...contactNames, fromContactHasAvatar },
 		body: { textBody: textBody ?? null, htmlBody: htmlBody ?? null },
 		attachments,
 		unsubscribeUrl: unsubscribe?.url ?? null,

@@ -400,8 +400,8 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
                 mailboxId={message.mailboxId}
                 address={message.fromAddr}
                 name={fromName}
-                hasManagedAvatar={message.direction === "inbound"}
-                managedAvatarUrl={message.direction === "outbound" && message.mailboxId
+                hasManagedAvatar={message.direction === "inbound" && !!message.fromContactHasAvatar}
+                managedAvatarUrl={message.direction === "outbound" && message.mailboxId && messageMailbox?.id === message.mailboxId && messageMailbox.hasAvatar
                   ? `/api/mailboxes/${message.mailboxId}/avatar`
                   : undefined}
                 className="mt-2 sm:-ml-12"

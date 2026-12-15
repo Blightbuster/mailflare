@@ -8,6 +8,7 @@ import type { ContactSource } from "@/lib/email/address-types";
 import { isMultiPartSuffix, isSharedMailDomain, registrableDomain } from "@/lib/spam/domain-utils";
 import { getContactId, getContactNameFromAddress, getPartyDisplayName } from "@/lib/contacts/utils";
 import { importGravatarAvatar } from "@/lib/contacts/gravatar";
+import { getPersonalIdentityForAddress } from "@/lib/profile/sync";
 
 export async function upsertContactFromAddress(env: CloudflareEnv, input: ContactInput) {
 	const email = normalizeEmailAddress(input.address);
@@ -342,4 +343,23 @@ function getNextDisplayName(existingName: string | null, source: string, nextNam
 	if (incomingSource === "inbound" && existingName) return existingName;
 	if (nextName) return nextName;
 	return existingName;
+}
+
+/**
+ * Whether GET /api/contacts/avatar would serve a picture for this sender: the account's own picture for one of
+ * its personal addresses, otherwise the contact's. The reader asks first so it does not request (and log a 404
+ * for) every sender without a picture.
+ */
+export async function hasSenderAvatar(env: CloudflareEnv, ownerUserId: string, address: string): Promise<boolean> {
+	const email = normalizeEmailAddress(address);
+	if (!email) return false;
+	const db = getDb(env);
+	const account = await getPersonalIdentityForAddress(db, ownerUserId, email);
+	if (account) return !!account.avatarKey;
+	const [contact] = await db
+		.select({ avatarKey: contacts.avatarKey })
+		.from(contacts)
+		.where(and(eq(contacts.userId, ownerUserId), eq(contacts.email, email)))
+		.limit(1);
+	return !!contact?.avatarKey;
 }
