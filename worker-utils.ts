@@ -73,14 +73,14 @@ export interface D1ReadSession {
  * have no such sessions — and proxied rather than spread because Worker bindings are not
  * enumerable.
  */
-export function withD1ReadSession(env: CloudflareEnv, request: Request, options: { ignoreBookmark?: boolean } = {}): D1ReadSession | null {
+export function withD1ReadSession(env: CloudflareEnv, request: Request): D1ReadSession | null {
 	if (!shouldUseD1Session(request)) return null;
 	if (getDatabaseConfig(env).driver !== "d1") return null;
 	const database = env.DB;
 	if (!database || typeof database.withSession !== "function") return null;
 	// A mutation without a bookmark starts on the primary; reads may start anywhere.
-	const fallback = isReadRequest(request) && !options.ignoreBookmark ? "first-unconstrained" : "first-primary";
-	const session = database.withSession((options.ignoreBookmark ? undefined : d1SessionBookmark(request)) ?? fallback);
+	const fallback = isReadRequest(request) ? "first-unconstrained" : "first-primary";
+	const session = database.withSession(d1SessionBookmark(request) ?? fallback);
 	// `DB_PRIMARY` keeps the raw primary binding reachable: authentication reads must not
 	// accept a lagging replica's copy of sessions/users (a session revoked on another
 	// device, or a freshly disabled account, has no bookmark covering it).
@@ -114,22 +114,13 @@ export function shouldUseD1Session(request: Request): boolean {
  * break the read-your-writes guarantee. Concurrent mutation bookmarks are ordered on the
  * primary, so whichever lands last stays consistent.
  */
-export function withD1BookmarkCookie(request: Request, response: Response, session: D1ReadSession["session"] | null | undefined, replaceBookmark = false): Response {
-	if (!replaceBookmark && isReadRequest(request) && d1SessionBookmark(request)) return response;
+export function withD1BookmarkCookie(request: Request, response: Response, session: D1ReadSession["session"] | null | undefined): Response {
+	if ((request.method === "GET" || request.method === "HEAD") && d1SessionBookmark(request)) return response;
 	const bookmark = typeof session?.getBookmark === "function" ? session.getBookmark() : null;
 	if (!bookmark) return response;
 	const copy = new Response(response.body, response);
 	copy.headers.append("Set-Cookie", `${D1_SESSION_COOKIE}=${encodeURIComponent(bookmark)}; HttpOnly; SameSite=Lax; Path=/`);
 	return copy;
-}
-
-/**
- * A read that failed while anchored at the client's bookmark is run once more on a fresh primary session. Read-only
- * requests never renew the cookie, so after a long break it can hold a bookmark D1 no longer accepts, and then every
- * API read failed with a 500 until the next write. Only GET and HEAD, which carry no body and change nothing.
- */
-export function shouldRetryWithoutBookmark(request: Request, response: Response): boolean {
-	return isReadRequest(request) && response.status >= 500 && !!d1SessionBookmark(request);
 }
 
 /** Retries inbound mail waits this long when the schema is behind the code; see docs/deployment.md. */
