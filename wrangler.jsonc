@@ -4,6 +4,18 @@
 	"main": "./worker.ts",
 	"compatibility_date": "2026-05-20",
 	"keep_vars": true,
+	"vars": {
+		// money.paypal@domain → folder "money/paypal" if it exists, else "money", else "Other".
+		"LOCALPART_FOLDERS": "true",
+		"LOCALPART_FOLDERS_FALLBACK": "Other",
+		"APP_URL": "https://mail.scheve.org",
+		// Web Push. The matching VAPID_PRIVATE_KEY is a Worker secret.
+		"VAPID_PUBLIC_KEY": "BGEJJCH4ZCybEA7aflFLNrdOubYM_4FScNNBYlDmIzjGpESIhiN_xnnauxm8Oap8-oIpBArtKiCs1DxzH-wqOWE",
+		"VAPID_SUBJECT": "https://mail.scheve.org",
+	},
+	// Keeps the workers.dev address working next to the custom domain.
+	"workers_dev": true,
+	"routes": [{ "pattern": "mail.scheve.org", "custom_domain": true }],
 	"compatibility_flags": [
 		"nodejs_compat",
 		"global_fetch_strictly_public"
@@ -86,6 +98,7 @@
 		{
 			"binding": "DB",
 			"database_name": "mailflare",
+			"database_id": "3cc4ffcb-10ae-4973-b04c-693d5ab48fa7",
 			"migrations_dir": "drizzle/migrations",
 		},
 	],
