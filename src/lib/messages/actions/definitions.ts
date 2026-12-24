@@ -40,6 +40,7 @@ export type MessageActionTarget = {
 	starred: boolean;
 	folderId: string | null;
 	snoozedUntil: Date | string | null;
+	privateDraft?: boolean;
 };
 
 export function toIsoOrNull(value: Date | string | null | undefined): string | null {
@@ -94,6 +95,8 @@ export function getMessageActionPatch(
 				? { patch: { status: "spam", folderId: null } }
 				: { reason: "not_applicable" };
 		case "inbox":
+			// Restoring our own mail puts it back where it came from: the Inbox only lists received mail.
+			if (message.direction === "outbound") return { patch: { status: message.privateDraft ? "draft" : "sent", folderId: null, snoozedUntil: null } };
 			return { patch: { status: "received", folderId: null, snoozedUntil: null } };
 		case "folder":
 			return input.folderId

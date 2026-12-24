@@ -5,6 +5,7 @@ import { schemaDialect } from "@/db/dialect";
 import { folders, messages } from "@/db/schema";
 import type { SessionUser } from "@/lib/auth/types";
 import { isOthersDraft } from "@/lib/email/draft-access";
+import { cancelScheduledSend } from "@/lib/email/scheduled";
 import { createAuditLogs } from "@/lib/mailboxes/audit";
 import { getMailboxAccessLevel } from "@/lib/mailboxes/access";
 import type { MailboxAccessLevel } from "@/lib/mailboxes/types";
@@ -301,6 +302,13 @@ export async function applyMessageActionForUser(
 		if (action === "folder" && folder && row.mailboxId !== folder.mailboxId) {
 			skipped.push({ id: row.id, reason: "not_applicable" });
 			continue;
+		}
+
+		// Deleting or archiving a scheduled mail stops it from being sent. It counts as a draft from here on, so undoing
+		// or restoring it gives the draft back instead of a queued mail that nothing would send.
+		if ((action === "trash" || action === "archive") && row.status === "queued" && await cancelScheduledSend(db, row.id)) {
+			row.status = "draft";
+			row.privateDraft = true;
 		}
 
 		const result = getMessageActionPatch(action, { folderId: input.folderId, snoozedUntil }, row);
