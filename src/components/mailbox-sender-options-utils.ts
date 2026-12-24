@@ -17,7 +17,7 @@ if (typeof window !== "undefined") {
 /** Catch-all domains by mailbox. The email app's own route does not know them, and without them only custom senders are missing. */
 async function fetchCatchAllDomains(): Promise<Map<string, string[]>> {
 	try {
-		const response = await authFetch("/api/mailboxes/catch-all");
+		const response = await authFetch("/api/catch-all-domains");
 		if (!response.ok) return new Map();
 		const { mailboxes = [] } = await response.json() as { mailboxes?: { id: string; catchAllDomains: string[] }[] };
 		return new Map(mailboxes.map((mailbox) => [mailbox.id, mailbox.catchAllDomains]));

@@ -1021,10 +1021,23 @@
       ]
     },
     {
+      "name": "0107_user_folder_orders.sql",
+      "statements": [
+        "CREATE TABLE `user_folder_orders` (\n\t`id` text PRIMARY KEY NOT NULL,\n\t`user_id` text NOT NULL,\n\t`parent_id` text NOT NULL,\n\t`folder_ids` text NOT NULL,\n\t`updated_at` integer NOT NULL,\n\tFOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade\n);",
+        "CREATE INDEX `user_folder_orders_user_idx` ON `user_folder_orders` (`user_id`);"
+      ]
+    },
+    {
       "name": "0108_add_jmap_query_cache.sql",
       "statements": [
         "CREATE TABLE `jmap_query_cache` (\n\t`cache_key` text PRIMARY KEY NOT NULL,\n\t`scope` text NOT NULL,\n\t`seq` integer NOT NULL,\n\t`value` text NOT NULL,\n\t`created_at` integer NOT NULL\n);",
         "CREATE INDEX `jmap_query_cache_scope_seq_idx` ON `jmap_query_cache` (`scope`,`seq`);"
+      ]
+    },
+    {
+      "name": "0108_folder_hide_from_inbox.sql",
+      "statements": [
+        "ALTER TABLE `folders` ADD `hide_from_inbox` integer DEFAULT false NOT NULL;"
       ]
     },
     {

@@ -344,6 +344,20 @@
       "when": 1796004402184,
       "tag": "0048_oidc_sign_in",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1796692913336,
+      "tag": "0031_user_folder_orders",
+      "breakpoints": true
+    },
+    {
+      "idx": 50,
+      "version": "7",
+      "when": 1796692913337,
+      "tag": "0032_folder_hide_from_inbox",
+      "breakpoints": true
     }
   ]
 }

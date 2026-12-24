@@ -1,0 +1,18 @@
+{
+	"compose.customFrom": "Custom address…",
+	"compose.customFromHint": "Any address on {domains} that no other mailbox owns",
+	"aiReply.button": "AI reply",
+	"aiReply.title": "Reply with AI",
+	"aiReply.description": "Say what your reply should say. The AI writes the email, and you can edit it or ask for changes before it opens as a normal reply.",
+	"aiReply.notesLabel": "What should your reply say?",
+	"aiReply.notesPlaceholder": "For example: thanks, Tuesday at 3 works, I'll bring the documents",
+	"aiReply.write": "Write reply",
+	"aiReply.writing": "Writing…",
+	"aiReply.draftLabel": "Reply",
+	"aiReply.changeLabel": "What should change?",
+	"aiReply.changePlaceholder": "For example: shorter, more formal, also ask about parking",
+	"aiReply.revise": "Revise",
+	"aiReply.use": "Use reply",
+	"aiReply.startOver": "Start over",
+	"aiReply.error": "The AI could not write the reply."
+}

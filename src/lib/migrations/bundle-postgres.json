@@ -592,10 +592,24 @@
       ]
     },
     {
+      "name": "0031_user_folder_orders.sql",
+      "statements": [
+        "CREATE TABLE \"user_folder_orders\" (\n\t\"id\" text PRIMARY KEY NOT NULL,\n\t\"user_id\" text NOT NULL,\n\t\"parent_id\" text NOT NULL,\n\t\"folder_ids\" text NOT NULL,\n\t\"updated_at\" bigint NOT NULL\n);",
+        "ALTER TABLE \"user_folder_orders\" ADD CONSTRAINT \"user_folder_orders_user_id_users_id_fk\" FOREIGN KEY (\"user_id\") REFERENCES \"public\".\"users\"(\"id\") ON DELETE cascade ON UPDATE no action;",
+        "CREATE INDEX \"user_folder_orders_user_idx\" ON \"user_folder_orders\" USING btree (\"user_id\");"
+      ]
+    },
+    {
       "name": "0032_add_jmap_query_cache.sql",
       "statements": [
         "CREATE TABLE \"jmap_query_cache\" (\n\t\"cache_key\" text PRIMARY KEY NOT NULL,\n\t\"scope\" text NOT NULL,\n\t\"seq\" bigint NOT NULL,\n\t\"value\" text NOT NULL,\n\t\"created_at\" bigint NOT NULL\n);",
         "CREATE INDEX \"jmap_query_cache_scope_seq_idx\" ON \"jmap_query_cache\" USING btree (\"scope\",\"seq\");"
+      ]
+    },
+    {
+      "name": "0032_folder_hide_from_inbox.sql",
+      "statements": [
+        "ALTER TABLE \"folders\" ADD COLUMN \"hide_from_inbox\" boolean DEFAULT false NOT NULL;"
       ]
     },
     {

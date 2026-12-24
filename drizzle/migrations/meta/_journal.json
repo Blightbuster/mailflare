@@ -813,6 +813,20 @@
       "when": 1796004402184,
       "tag": "0124_oidc_sign_in",
       "breakpoints": true
+    },
+    {
+      "idx": 117,
+      "version": "6",
+      "when": 1796692913336,
+      "tag": "0107_user_folder_orders",
+      "breakpoints": true
+    },
+    {
+      "idx": 118,
+      "version": "6",
+      "when": 1796692913337,
+      "tag": "0108_folder_hide_from_inbox",
+      "breakpoints": true
     }
   ]
 }
