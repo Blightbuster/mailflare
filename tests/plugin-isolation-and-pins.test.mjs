@@ -120,3 +120,14 @@ test("downloaded plugins are linked into node_modules, as npm ci ran before they
 	linkPlugins(root);
 	assert.equal(existsSync(join(root, "node_modules", "@mailflare", "plugin-app-demo", "package.json")), true);
 });
+
+test("a plugin this repository keeps its own version of is never downloaded over", (t) => {
+	const root = mkdtempSync(join(tmpdir(), "mailflare-vendored-"));
+	t.after(() => rmSync(root, { recursive: true, force: true }));
+	const directory = join(root, "packages", "plugin-app-x");
+	mkdirSync(directory, { recursive: true });
+	writeFileSync(join(directory, "package.json"), JSON.stringify({ name: "@mailflare/plugin-app-x", version: "1.0.0", mailflare: { id: "app-x", vendored: true } }));
+	const clone = () => assert.fail("downloaded");
+	assert.deepEqual(fetchPinnedPlugins({ root, pins: { "app-x": { repo: "org/plugin-app-x", version: "2.0.0" } }, clone }), { added: [], updated: [] });
+	assert.equal(JSON.parse(readFileSync(new URL("../packages/plugin-app-email/package.json", import.meta.url), "utf8")).mailflare.vendored, true);
+});

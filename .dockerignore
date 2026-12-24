@@ -16,4 +16,6 @@ coverage
 docs/screenshots
 docs/demo.mp4
 src/pages
-packages
+# Plugins are downloaded in the image, except the email app, which this repository keeps its own version of.
+packages/*
+!packages/plugin-app-email

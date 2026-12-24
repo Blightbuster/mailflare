@@ -10,7 +10,7 @@ export const repositoryUrl = (repo, base = process.env.MAILFLARE_PLUGIN_REPOSITO
 /**
  * Makes sure `packages/plugin-<id>` holds each plugin of `pins` at its release tag `v<version>`, judged by the folder's
  * own package.json (its version, and `mailflare.repository` when it names one): clones what is missing or differs, and
- * leaves what matches. A folder with `.git` is kept unless the interactive caller confirms a replacement, in which
+ * leaves what matches, and what says `mailflare.vendored`. A folder with `.git` is kept unless the interactive caller confirms a replacement, in which
  * case it is moved to a backup only after the release is ready. Returns what changed.
  */
 export function fetchPinnedPlugins({ root, pins, clone = defaultClone, base, checkoutOverrides = new Map() }) {
@@ -23,6 +23,9 @@ export function fetchPinnedPlugins({ root, pins, clone = defaultClone, base, che
 		if (!checkout && existsSync(join(target, ".git"))) continue;
 		const file = join(target, "package.json");
 		const have = !checkout && existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : null;
+		// A plugin this repository keeps its own version of: a download would throw our changes away. When the pinned
+		// version differs, resolve-plugins.mjs stops the build and names both.
+		if (have?.mailflare?.vendored) continue;
 		if (have && have.version === pin.version && (have.mailflare?.repository ?? pin.repo) === pin.repo) continue;
 		const staging = mkdtempSync(checkout ? join(packagesDir, ".mailflare-checkout-") : join(tmpdir(), "mailflare-plugin-"));
 		const release = checkout ? join(staging, "release") : staging;
