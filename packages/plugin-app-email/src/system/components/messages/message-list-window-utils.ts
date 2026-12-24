@@ -2,11 +2,19 @@
 export const ESTIMATED_ROW_HEIGHT = 86;
 /** Pages kept loaded on each side of the ones near the viewport. */
 const OVERSCAN_PAGES = 2;
+/**
+ * No real row is shorter than this. A first page measured while it held fewer rows than it will (or while rows were
+ * collapsing) made the estimate tiny, every one of a large Inbox's ~300 pages then "fit" the viewport, and the list
+ * requested them all at once, which overloaded the database until every request failed.
+ */
+const MIN_ROW_HEIGHT = 40;
+/** At most this many pages load at once besides pinned ones, whatever the estimate says. */
+export const MAX_ACTIVE_PAGES = 8;
 
 export function getPageHeights(heights: Record<number, number>, pageSize: number, total: number): number[] {
 	const count = Math.max(1, Math.ceil(total / pageSize));
 	const firstRows = Math.min(pageSize, total);
-	const rowHeight = heights[0] && firstRows ? heights[0] / firstRows : ESTIMATED_ROW_HEIGHT;
+	const rowHeight = heights[0] && firstRows ? Math.max(MIN_ROW_HEIGHT, heights[0] / firstRows) : ESTIMATED_ROW_HEIGHT;
 	return Array.from({ length: count }, (_, index) => (
 		heights[index] ?? Math.max(0, Math.min(pageSize, total - index * pageSize)) * rowHeight
 	));
@@ -31,7 +39,7 @@ export function getActivePages(pageHeights: number[], top: number, viewportHeigh
 	// Scrolled past the end, e.g. just after the list shrank.
 	if (first === -1) first = last;
 	const from = Math.max(0, first - OVERSCAN_PAGES);
-	const to = Math.min(last, Math.max(first, end) + OVERSCAN_PAGES);
+	const to = Math.min(last, Math.max(first, end) + OVERSCAN_PAGES, from + MAX_ACTIVE_PAGES - 1);
 	const active = new Set(pinned);
 	for (let index = from; index <= to; index++) active.add(index);
 	return Array.from(active).filter((index) => index <= last).sort((a, b) => a - b);

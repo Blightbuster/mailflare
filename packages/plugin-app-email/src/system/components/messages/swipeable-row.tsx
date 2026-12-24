@@ -14,7 +14,7 @@ type SwipeAction = {
 type SwipeableRowProps = {
 	children: ReactNode;
 	// Revealed when dragging left to right.
-	startAction: SwipeAction;
+	startAction?: SwipeAction;
 	// Revealed when dragging right to left.
 	endAction: SwipeAction;
 	disabled?: boolean;
@@ -52,7 +52,7 @@ export function SwipeableRow({ children, startAction, endAction, disabled, role 
 			setDragging(true);
 			event.currentTarget.setPointerCapture(event.pointerId);
 		}
-		setOffset(dx);
+		setOffset(startAction ? dx : Math.min(dx, 0));
 	}
 
 	function finish(event: PointerEvent<HTMLDivElement>) {
@@ -65,7 +65,7 @@ export function SwipeableRow({ children, startAction, endAction, disabled, role 
 		const dx = event.clientX - current.x;
 		setOffset(0);
 		if (event.type !== "pointercancel") {
-			if (dx >= COMMIT_DISTANCE) startAction.onTrigger();
+			if (dx >= COMMIT_DISTANCE) startAction?.onTrigger();
 			else if (dx <= -COMMIT_DISTANCE) endAction.onTrigger();
 		}
 	}

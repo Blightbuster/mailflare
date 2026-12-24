@@ -260,7 +260,7 @@ test("the compact rail keeps a small primary set and reaches the rest from overf
 
 	assert.ok(button(container, "common.archive"), "archive stays a direct primary action");
 	assert.ok(button(container, "common.moreActions"), "the overflow trigger is discoverable");
-	assert.equal(container.querySelector('button[aria-label="common.trash"]'), null, "destructive trash is not under the row open area");
+	assert.ok(button(container, "common.trash"), "trash is a direct action");
 	assert.equal(container.querySelector('button[aria-label="common.markRead"]'), null, "read is in overflow");
 	assert.equal(container.querySelector('button[aria-label="common.snooze"]'), null, "snooze is in overflow");
 	assert.equal(menuItem(container, "common.trash").dataset.destructive, "true");
@@ -291,7 +291,7 @@ test("folder views make the action that leaves the folder primary", async (t) =>
 	t.after(cleanup);
 
 	assert.ok(button(container, "common.unarchive"), "archived mail offers unarchive as the primary action");
-	assert.equal(container.querySelector('button[aria-label="common.trash"]'), null, "trash stays in the compact overflow");
+	assert.ok(button(container, "common.trash"), "archived mail can be trashed directly");
 	assert.equal(container.querySelector('button[aria-label="common.snooze"]'), null, "archived mail cannot be snoozed");
 	assert.ok(menuItem(container, "common.markRead"));
 	assert.equal([...container.querySelectorAll('[data-testid="action-menu-items"] button')].some((item) => item.textContent.includes("common.snooze")), false);
@@ -316,6 +316,38 @@ test("folder views make the action that leaves the folder primary", async (t) =>
 	await act(async () => button(container, "common.archive").click());
 
 	assert.deepEqual(actions, ["inbox", "inbox", "inbox", "archive"]);
+});
+
+test("every view has a direct delete button", async (t) => {
+	const actions = [];
+	globalThis.__confirmDestructive = true;
+	const props = { message: message(), onAction: async (action) => { actions.push(action); } };
+	const { container, rerender, cleanup } = await renderActions({ ...props, compact: true });
+	t.after(() => { globalThis.__confirmDestructive = false; return cleanup(); });
+
+	for (const compact of [true, false]) {
+		actions.length = 0;
+		for (const folder of ["inbox", "promotions", "starred", "snoozed", "archived"]) {
+			await rerender({ ...props, compact, folder });
+			await act(async () => button(container, "common.trash").click());
+		}
+		for (const [folder, status] of [["sent", "sent"], ["scheduled", "queued"], ["drafts", "draft"]]) {
+			await rerender({ ...props, compact, folder, message: message({ direction: "outbound", status }) });
+			assert.ok(!container.querySelector('button[aria-label="common.archive"]'), `${folder} has nothing to archive`);
+			assert.ok(!container.querySelector('button[aria-label="common.markRead"]'), `${folder} has no read state`);
+			await act(async () => button(container, "common.trash").click());
+		}
+		assert.deepEqual(actions, Array(8).fill("trash"));
+		for (const folder of ["spam", "trash"]) {
+			await rerender({ ...props, compact, folder });
+			assert.ok(!container.querySelector('button[aria-label="common.trash"]'));
+			await act(async () => {
+				button(container, "common.deleteForever").click();
+				await new Promise((resolve) => setTimeout(resolve, 0));
+			});
+			assert.equal(actions.pop(), "delete");
+		}
+	}
 });
 
 test("the snoozed folder offers unsnooze as its primary action", async (t) => {
@@ -534,7 +566,10 @@ export function useMessageNavigation() {
 `],
 	["./packages/plugin-app-email/src/system/components/messages/message-detail-navigation-utils", `export function rememberOpenedUnreadMessage() {}`],
 	["./packages/plugin-app-email/src/system/components/messages/swipeable-row", `
-export function SwipeableRow({ children }) { return children; }
+export function SwipeableRow({ children, startAction, endAction }) {
+  globalThis.__swipes = { startAction, endAction };
+  return children;
+}
 `],
 ]);
 
@@ -725,7 +760,7 @@ test("the compact list exposes actions only beside an open desktop reader", asyn
 
 	const starred = await renderFolderPage({ config: starredFolderConfig, selectedMessageId: "m1" });
 	t.after(starred.cleanup);
-	assert.equal(rowActions(starred.container, "m1"), null, "mixed views keep no ambiguous folder action");
+	assert.ok(rowActions(starred.container, "m1"), "starred rows can be deleted");
 
 	for (const config of [archivedFolderConfig, spamFolderConfig, trashFolderConfig]) {
 		const folder = await renderFolderPage({
@@ -748,14 +783,33 @@ test("the compact list exposes actions only beside an open desktop reader", asyn
 		messages: [listMessage("m1", { direction: "outbound", status: "sent" })],
 	});
 	t.after(sent.cleanup);
-	assert.equal(rowActions(sent.container, "m1"), null, "sent keeps no folder action");
+	assert.ok(rowActions(sent.container, "m1"), "sent rows can be deleted");
 
 	const outbound = await renderFolderPage({
 		selectedMessageId: "m1",
 		messages: [listMessage("m1", { direction: "outbound" })],
 	});
 	t.after(outbound.cleanup);
-	assert.equal(rowActions(outbound.container, "m1"), null, "direction eligibility stays unchanged");
+	assert.ok(rowActions(outbound.container, "m1"), "our own mail can be deleted too");
+});
+
+test("swiping left deletes in every view", async (t) => {
+	for (const [config, overrides, label, reads] of [
+		[inboxFolderConfig, {}, "common.trash", true],
+		[starredFolderConfig, {}, "common.trash", true],
+		[sentFolderConfig, { direction: "outbound", status: "sent" }, "common.trash", false],
+		[trashFolderConfig, { status: "trash" }, "common.deleteForever", false],
+	]) {
+		const page = await renderFolderPage({ config, messages: [listMessage("m1", overrides)], desktop: false, mobile: true, hover: false });
+		t.after(page.cleanup);
+		assert.equal(globalThis.__swipes.endAction.label, label, config.folder);
+		assert.equal(!!globalThis.__swipes.startAction, reads, `${config.folder} read swipe`);
+		const sent = [];
+		const answer = globalThis.fetch;
+		globalThis.fetch = async (input, init) => { sent.push(JSON.parse(init.body).action); return answer(input, init); };
+		await act(async () => { globalThis.__swipes.endAction.onTrigger(); await new Promise((resolve) => setTimeout(resolve, 0)); });
+		assert.deepEqual(sent, label === "common.trash" ? ["trash"] : [], "deleting for good waits for the confirmation");
+	}
 });
 
 test("restoring or unarchiving the open message returns to its list", async (t) => {

@@ -34,8 +34,9 @@ function MessageListRowActionsComponent({ message, folder = "inbox", folderId, o
 	const readAction = message.read ? "unread" : "read";
 	// The row leaves these folders through a state change, so offering the same
 	// move as a secondary action would be a no-op or a misleading duplicate.
-	const canMarkRead = folder !== "spam" && folder !== "trash";
-	const canSnooze = folder === "inbox" && !folderId;
+	const inbound = message.direction === "inbound";
+	const canMarkRead = inbound && folder !== "spam" && folder !== "trash";
+	const canSnooze = inbound && folder === "inbox" && !folderId;
 	const canArchive = folder === "snoozed";
 	const canTrash = folder !== "spam" && folder !== "trash";
 	const canDeleteForever = folder === "spam" || folder === "trash";
@@ -85,7 +86,8 @@ function MessageListRowActionsComponent({ message, folder = "inbox", folderId, o
 		await onAction("delete").catch(() => undefined);
 	}
 
-	let primaryAction: PrimaryAction;
+	// Sent, scheduled and draft rows only offer Trash.
+	let primaryAction: PrimaryAction | null = null;
 	if (folder === "snoozed") {
 		primaryAction = {
 			label: t("common.unsnooze"),
@@ -111,7 +113,7 @@ function MessageListRowActionsComponent({ message, folder = "inbox", folderId, o
 			icon: <Undo2 className="h-4 w-4" />,
 			onClick: () => void onAction("inbox"),
 		};
-	} else {
+	} else if (inbound && message.status === "received") {
 		primaryAction = {
 			label: t("common.archive"),
 			icon: <Archive className="h-4 w-4" />,
@@ -126,18 +128,35 @@ function MessageListRowActionsComponent({ message, folder = "inbox", folderId, o
 					{message.hasUnsubscribe && (
 						<MessageUnsubscribeButton key={message.id} messageId={message.id} variant="row" iconOnly />
 					)}
-					<Tooltip label={primaryAction.label}>
-						<Button
-							type="button"
-							variant="round"
-							size="round"
-							disabled={primaryAction.disabled}
-							onClick={primaryAction.onClick}
-							aria-label={primaryAction.label}
-						>
-							{primaryAction.icon}
-						</Button>
-					</Tooltip>
+					{primaryAction && (
+						<Tooltip label={primaryAction.label}>
+							<Button
+								type="button"
+								variant="round"
+								size="round"
+								disabled={primaryAction.disabled}
+								onClick={primaryAction.onClick}
+								aria-label={primaryAction.label}
+							>
+								{primaryAction.icon}
+							</Button>
+						</Tooltip>
+					)}
+					{/* Every view has a delete button: Trash can be undone, deleting forever asks first. */}
+					{canTrash && (
+						<Tooltip label={t("common.trash")}>
+							<Button type="button" variant="round" size="round" onClick={() => void onAction("trash")} aria-label={t("common.trash")}>
+								<Trash2 className="h-4 w-4" />
+							</Button>
+						</Tooltip>
+					)}
+					{canDeleteForever && (
+						<Tooltip label={t("common.deleteForever")}>
+							<Button type="button" variant="round" size="round" className="text-danger" onClick={() => void handleDeleteForever()} aria-label={t("common.deleteForever")}>
+								<Trash2 className="h-4 w-4" />
+							</Button>
+						</Tooltip>
+					)}
 					<MessageActionMenu
 						label={t("common.moreActions")}
 						trigger={
@@ -194,18 +213,20 @@ function MessageListRowActionsComponent({ message, folder = "inbox", folderId, o
 					{message.hasUnsubscribe && (
 						<MessageUnsubscribeButton key={message.id} messageId={message.id} variant="row" />
 					)}
-					<Tooltip label={primaryAction.label}>
-						<Button
-							type="button"
-							variant="round"
-							size="round"
-							disabled={primaryAction.disabled}
-							onClick={primaryAction.onClick}
-							aria-label={primaryAction.label}
-						>
-							{primaryAction.icon}
-						</Button>
-					</Tooltip>
+					{primaryAction && (
+						<Tooltip label={primaryAction.label}>
+							<Button
+								type="button"
+								variant="round"
+								size="round"
+								disabled={primaryAction.disabled}
+								onClick={primaryAction.onClick}
+								aria-label={primaryAction.label}
+							>
+								{primaryAction.icon}
+							</Button>
+						</Tooltip>
+					)}
 					{canArchive && (
 						<Tooltip label={t("common.archive")}>
 							<Button type="button" variant="round" size="round" onClick={() => void onAction("archive")} aria-label={t("common.archive")}>

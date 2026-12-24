@@ -46,6 +46,7 @@ export function useMessageThread(messageId: string, threadId: string | null | un
 			}
 		}
 		if (readerThread) {
+			// eslint-disable-next-line react-hooks/set-state-in-effect -- the reader already loaded this conversation; show it without another request
 			setMessages(applyPendingToMessages(readerThread));
 			setLoading(false);
 		} else {

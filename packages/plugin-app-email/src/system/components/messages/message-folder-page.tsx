@@ -5,7 +5,7 @@ import { confirmDestructive, alertDialog } from "@mailflare/plugin-sdk/host/comp
 import { useRouter } from "next/navigation";
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent } from "react";
-import { Archive, Calendar04, ChevronLeft, ChevronRight, ListFilter, Mail, MailOpen, Star, Trash2 } from "@mailflare/plugin-sdk/host/components/icons";
+import { Calendar04, ChevronLeft, ChevronRight, ListFilter, Mail, MailOpen, Star, Trash2 } from "@mailflare/plugin-sdk/host/components/icons";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
 import { Button } from "@mailflare/plugin-sdk/host/components/ui/button";
 import { Checkbox } from "@mailflare/plugin-sdk/host/components/ui/checkbox";
@@ -68,10 +68,6 @@ import { canMoveCategory, moveTargetFor, showsPromotionChip } from "@mailflare/p
 import { hasActivePromotions, mergeUnreadDeltas, negateUnreadDeltas, unreadDeltas, type UnreadDeltas } from "@mailflare/plugin-sdk/host/lib/promotions/ui-utils";
 
 const pageSize = 25;
-
-function supportsRowActions(folder: MessageFolderConfig["folder"]): boolean {
-	return folder === "inbox" || folder === "promotions" || folder === "snoozed" || folder === "archived" || folder === "spam" || folder === "trash";
-}
 
 /** Whether the action takes the row out of the folder that is on screen. */
 function removesMessageFromFolder(config: MessageFolderConfig, action: RowMessageAction): boolean {
@@ -189,7 +185,11 @@ function MessageListRowComponent({
 		? <span className="ms-2 inline-flex shrink-0 items-center rounded-md bg-amber-50 px-1.5 text-[11px] font-medium leading-5 text-amber-800 ring-1 ring-inset ring-amber-200">{t("promotions.chip")}</span>
 		: null;
 
-	const swipeable = compact && (config.folder === "inbox" || config.folder === "snoozed") && message.direction === "inbound";
+	const deletesForever = supportsPermanentDelete(config.folder);
+	async function swipeDelete() {
+		if (deletesForever && !await confirmDestructive(t("delete.confirm", { count: getRowMessageIds(message).length }))) return;
+		await runRowAction(deletesForever ? "delete" : "trash").catch(() => undefined);
+	}
 
 	function onMessageNavigate(event: MouseEvent<HTMLAnchorElement>) {
 		const plainClick = !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
@@ -213,7 +213,6 @@ function MessageListRowComponent({
 	if (compact) {
 		const compactRow = (
 			<div
-				role={swipeable ? undefined : "listitem"}
 				className={`group relative grid grid-cols-[20px_minmax(0,1fr)] gap-3 border-l-2 px-4 py-3 bg-(--row-bg) transition-colors ${active || opening
 					? "border-l-blue-600 [--row-bg:var(--color-blue-50)]"
 					: selected
@@ -274,7 +273,7 @@ function MessageListRowComponent({
 						{preview}
 					</span>
 				</Link>
-				{showCompactRowActions && supportsRowActions(config.folder) && message.direction === "inbound" && (
+				{showCompactRowActions && (
 					<MessageListRowActions
 						message={rowMessage}
 						folder={config.folder}
@@ -288,21 +287,20 @@ function MessageListRowComponent({
 				)}
 			</div>
 		);
-		if (!swipeable) return compactRow;
 		return (
 			<SwipeableRow
 				role="listitem"
-				startAction={{
+				startAction={deletesForever || message.direction === "outbound" ? undefined : {
 					label: read ? t("list.markUnread") : t("list.markRead"),
 					icon: read ? Mail : MailOpen,
 					className: "bg-blue-600",
 					onTrigger: () => void runRowAction(read ? "unread" : "read").catch(() => undefined),
 				}}
 				endAction={{
-					label: t("common.archive"),
-					icon: Archive,
-					className: "bg-emerald-600",
-					onTrigger: () => void runRowAction("archive").catch(() => undefined),
+					label: deletesForever ? t("common.deleteForever") : t("common.trash"),
+					icon: Trash2,
+					className: "bg-red-600",
+					onTrigger: () => void swipeDelete(),
 				}}
 			>
 				{compactRow}
@@ -384,6 +382,7 @@ function MessageListRowComponent({
 					aria-label={t("list.selectMessage")}
 				/>
 				{content}
+				<MessageListRowActions message={rowMessage} folder={config.folder} onAction={runRowAction} />
 			</div>
 		);
 	}
@@ -405,17 +404,15 @@ function MessageListRowComponent({
 				aria-label={t("list.selectFrom", { sender: party })}
 			/>
 			{content}
-			{supportsRowActions(config.folder) && message.direction === "inbound" && (
-				<MessageListRowActions
-					message={rowMessage}
-					folder={config.folder}
-					folderId={config.folderId}
-					onAction={runRowAction}
-					onSnoozeChange={onSnoozeChange}
-					promotionTarget={promotionTarget}
-					onPromotionMove={moveToCategory}
-				/>
-			)}
+			<MessageListRowActions
+				message={rowMessage}
+				folder={config.folder}
+				folderId={config.folderId}
+				onAction={runRowAction}
+				onSnoozeChange={onSnoozeChange}
+				promotionTarget={promotionTarget}
+				onPromotionMove={moveToCategory}
+			/>
 		</div>
 	);
 }
@@ -522,6 +519,7 @@ export function MessageFolderPage({
 	}, [updateFirstPage, pages]);
 	const [scrollElement, setScrollElement] = useState<HTMLDivElement | null>(null);
 	useEffect(() => {
+		// eslint-disable-next-line react-hooks/immutability -- scrolling the list element, not changing state
 		if (scrollElement) scrollElement.scrollTop = 0;
 	}, [viewKey, scrollElement]);
 	const { counts, isLoading: countsLoading } = useMessageCounts(selectedMailbox?.id, !mailboxesLoading);
