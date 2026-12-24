@@ -29,10 +29,11 @@ export function useMailboxSenderOptions(mailboxes: MailboxOption[], enabled = tr
 		};
 	}, [enabled, mailboxes]);
 	return useMemo(() => {
-		const addressesByMailbox = new Map(senderOptions.map((mailbox) => [mailbox.id, mailbox.senderAddresses]));
+		const optionsByMailbox = new Map(senderOptions.map((mailbox) => [mailbox.id, mailbox]));
 		return mailboxes.map((mailbox) => ({
 			...mailbox,
-			senderAddresses: addressesByMailbox.get(mailbox.id) ?? mailbox.senderAddresses,
+			senderAddresses: optionsByMailbox.get(mailbox.id)?.senderAddresses ?? mailbox.senderAddresses,
+			catchAllDomains: optionsByMailbox.get(mailbox.id)?.catchAllDomains ?? mailbox.catchAllDomains,
 		}));
 	}, [mailboxes, senderOptions]);
 }

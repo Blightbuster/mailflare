@@ -22,7 +22,7 @@ import { emitAfterDeliver, transformOutgoingHtml } from "@/lib/plugins/host";
 import { sendPluginOptions, type SendPluginOptions } from "@/lib/plugins/send-options";
 import { setFollowUp } from "@/lib/follow-ups/service";
 import { getComposePreferences } from "@/lib/compose/preferences";
-import { getMailboxDomainAddresses } from "@/lib/mailboxes/domain-addresses";
+import { canMailboxSendAs } from "@/lib/mailboxes/domain-addresses";
 import { findVerifiedSendAs, resolveSendAsRoute } from "@/lib/send-as/service";
 import { assertNoSuppressedRecipients, dropSuppressedRecipients } from "@/lib/deliverability/suppression";
 import { createOutboundFailure } from "@/lib/email/outbound-failure";
@@ -249,11 +249,10 @@ export async function deliverEmail(env: CloudflareEnv, delivery: PreparedDeliver
 			.where(eq(mailboxes.id, mailboxId))
 			.limit(1);
 		const fromAddress = getEmailAddress(from).toLowerCase();
+		const ownSender = mailbox && !mailbox.disabled && await canMailboxSendAs(db, mailbox, fromAddress);
 		// An outside "send as" address stays valid only while the user still has it verified.
-		const sendAsRow = mailbox && !mailbox.disabled && !(await getMailboxDomainAddresses(db, mailbox)).includes(fromAddress)
-			? await findVerifiedSendAs(env, input.userId, fromAddress)
-			: null;
-		if (!mailbox || mailbox.disabled || (!sendAsRow && !(await getMailboxDomainAddresses(db, mailbox)).includes(fromAddress))) {
+		const sendAsRow = mailbox && !mailbox.disabled && !ownSender ? await findVerifiedSendAs(env, input.userId, fromAddress) : null;
+		if (!mailbox || mailbox.disabled || (!ownSender && !sendAsRow)) {
 			throw new Error("The sender address is no longer available for this mailbox");
 		}
 		// Nor may someone who was disabled or lost access to the mailbox since queueing it.

@@ -461,3 +461,46 @@ async function getRuleFolderId(
 		.limit(1);
 	return folder?.id ?? null;
 }
+
+/** Most dot-separated parts of a local part that take part in folder sorting; a 64-character local part has no more. */
+const LOCAL_PART_FOLDER_DEPTH = 32;
+
+/**
+ * Sorts by the recipient's local part, like a Sieve `fileinto "${1}/${2}/…"`
+ * cascade: `money.paypal.invoice@` goes to the most specific folder that
+ * exists among `money/paypal/invoice`, `money/paypal`, `money`, then to
+ * `fallbackName` if given and present. Folder names match case-insensitively;
+ * folders are never created. A `+tag` suffix is ignored.
+ */
+export async function resolveLocalPartFolder(
+	db: AppDatabase,
+	mailboxId: string,
+	toAddress: string,
+	fallbackName?: string | null,
+): Promise<string | null> {
+	const address = getEmailAddress(toAddress).trim().toLowerCase();
+	const at = address.lastIndexOf("@");
+	if (at <= 0) return null;
+	const [localPart] = address.slice(0, at).split("+", 1);
+	const parts = localPart.split(".").filter(Boolean).slice(0, LOCAL_PART_FOLDER_DEPTH);
+	const candidates = parts.map((_, index) => parts.slice(0, parts.length - index).join("/"));
+	const fallback = fallbackName?.trim().toLowerCase();
+	if (fallback) candidates.push(fallback);
+	if (!candidates.length) return null;
+
+	const mailboxFolders = await db
+		.select({ id: folders.id, name: folders.name })
+		.from(folders)
+		.where(eq(folders.mailboxId, mailboxId));
+	const byName = new Map(mailboxFolders.map((folder) => [folder.name.trim().toLowerCase(), folder.id]));
+	for (const candidate of candidates) {
+		const id = byName.get(candidate);
+		if (id) return id;
+	}
+	return null;
+}
+
+/** `LOCALPART_FOLDERS` turns local-part folder sorting on ("true", "1", "yes", "on"). */
+export function isLocalPartFolderSortingEnabled(value: string | undefined | null): boolean {
+	return ["1", "true", "yes", "on"].includes((value ?? "").trim().toLowerCase());
+}

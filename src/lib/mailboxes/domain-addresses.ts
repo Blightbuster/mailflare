@@ -1,6 +1,6 @@
 import { and, eq, inArray, ne } from "drizzle-orm";
 import type { AppDatabase } from "@/db";
-import { domains, mailboxAliases, mailboxes } from "@/db/schema";
+import { domains, mailboxAliases, mailboxes, routingRules } from "@/db/schema";
 import { deleteEmailRoutingRuleForAddress, ensureEmailRoutingRuleToWorker, type EmailRoutingRuleCache } from "@/lib/cloudflare-api";
 import { normalizeRecipientLocalPart, parseRecipientAddress } from "@/lib/email/recipient-address";
 import type { MailboxDomainAddressInput } from "./domain-addresses-types";
@@ -195,5 +195,75 @@ export async function removeMailboxDomainRouting(
 			const domain = domainsByHostname.get(hostname);
 			if (domain) await deleteEmailRoutingRuleForAddress(env, domain.zoneId, address);
 		}),
+	);
+}
+
+/**
+ * Hostnames whose catch-all (`*`) domain rule stores mail into this mailbox.
+ * Such a mailbox receives every unclaimed address on those domains, so it may
+ * also send as any of them — see `canMailboxSendAs`.
+ */
+export async function getMailboxCatchAllHostnames(db: AppDatabase, mailboxId: string): Promise<string[]> {
+	const rows = await db
+		.select({
+			hostname: domains.hostname,
+			pattern: routingRules.pattern,
+			matchValue: routingRules.matchValue,
+			matchField: routingRules.matchField,
+		})
+		.from(routingRules)
+		.innerJoin(domains, eq(routingRules.domainId, domains.id))
+		.where(and(
+			eq(routingRules.mailboxId, mailboxId),
+			eq(routingRules.scope, "domain"),
+			eq(routingRules.action, "store"),
+			eq(routingRules.enabled, true),
+			eq(domains.status, "active"),
+		));
+	return [...new Set(
+		rows
+			.filter((row) => row.matchField !== "mail_type" && (row.matchValue || row.pattern).trim() === "*")
+			.map((row) => row.hostname.toLowerCase()),
+	)];
+}
+
+/**
+ * Whether `address` is one this mailbox may use as From: one of its own
+ * addresses, or any address on a domain whose catch-all lands in this mailbox
+ * that no other mailbox or alias (enabled or not) owns.
+ */
+export async function canMailboxSendAs(
+	db: AppDatabase,
+	mailbox: MailboxDomainAddressInput,
+	address: string,
+): Promise<boolean> {
+	const normalized = address.trim().toLowerCase();
+	if ((await getMailboxDomainAddresses(db, mailbox)).includes(normalized)) return true;
+	const parsed = parseRecipientAddress(normalized);
+	if (!parsed) return false;
+	if (!(await getMailboxCatchAllHostnames(db, mailbox.id)).includes(parsed.domain)) return false;
+
+	const [domain] = await db
+		.select({ id: domains.id })
+		.from(domains)
+		.where(eq(domains.hostname, parsed.domain))
+		.limit(1);
+	if (!domain) return false;
+	const owners = [
+		...(await db
+			.select({ ownerId: mailboxes.id, localPart: mailboxes.localPart })
+			.from(mailboxes)
+			.where(eq(mailboxes.domainId, domain.id))),
+		...(await db
+			.select({ ownerId: mailboxAliases.mailboxId, localPart: mailboxAliases.localPart, enabled: mailboxAliases.enabled })
+			.from(mailboxAliases)
+			.where(eq(mailboxAliases.domainId, domain.id))),
+	];
+	// Another mailbox's address or alias stays theirs, and a disabled alias —
+	// even this mailbox's own — stays unusable, as it is for inbound mail.
+	return !owners.some(
+		(owner) =>
+			("enabled" in owner ? owner.ownerId !== mailbox.id || !owner.enabled : owner.ownerId !== mailbox.id) &&
+			normalizeRecipientLocalPart(owner.localPart) === parsed.localPart,
 	);
 }

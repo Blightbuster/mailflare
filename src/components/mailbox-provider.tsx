@@ -43,6 +43,8 @@ export type MailboxOption = {
 	permission?: "read_only" | "send_as" | "send_on_behalf" | "full_access";
 	isPrimary?: boolean;
 	senderAddresses?: string[];
+	/** Domains whose catch-all lands here: any free address on them can be used as From. */
+	catchAllDomains?: string[];
 };
 
 type MailboxContextValue = {

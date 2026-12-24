@@ -77,6 +77,10 @@ interface CloudflareEnv {
 	CF_TOKEN?: string;
 	/** Deployed Worker name Email Routing rules target; defaults to "mailflare". */
 	CF_EMAIL_WORKER_NAME?: string;
+	/** "true" files inbound mail by recipient local part: money.paypal@ → folder "money/paypal", else "money". */
+	LOCALPART_FOLDERS?: string;
+	/** Folder used when no local-part folder exists, e.g. "Other". */
+	LOCALPART_FOLDERS_FALLBACK?: string;
 	CF_API_KEY?: string;
 	CF_EMAIL?: string;
 	TURNSTILE_SECRET_KEY?: string;
