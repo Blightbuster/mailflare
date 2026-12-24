@@ -2,7 +2,7 @@
 
 This file describes what we changed compared to the original Mailflare, as behaviour: what the user sees and what must be true. It leaves out the implementation on purpose, so each feature can be rebuilt on a later version with a different architecture.
 
-It was written on 2026-12-24 for the `scheve` branch (based on Mailflare 0.5.7) and updated the same day, when everything was moved to Mailflare 0.6.5 on the branch `claude/upgrade-v0.6.5`. The newer branch is the reference if something here is unclear.
+It was written on 2026-12-24 for the `scheve` branch (based on Mailflare 0.5.7) and updated the same day, when everything was moved to Mailflare 0.6.5 on the branch `blightbuster`. The newer branch is the reference if something here is unclear.
 
 ## How to use this file
 
