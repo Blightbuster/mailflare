@@ -56,6 +56,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 				<script dangerouslySetInnerHTML={{ __html: sidebarBootstrapScript }} />
 				<script dangerouslySetInnerHTML={{ __html: themeBootstrapScript }} />
 				<link rel="icon" href="/api/branding/icon"></link>
+				{/* In the first bytes of <head>: the streamed metadata lands in <body>, where iOS misses the manifest when
+				    the app is added to the Home Screen and then treats every page but the start page as outside the app. */}
+				<link rel="manifest" href="/manifest.webmanifest" />
+				<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+				<meta name="apple-mobile-web-app-capable" content="yes" />
 			</head>
 			<body>
 				<LanguageProvider initialLocale={locale} initialMessages={messages}><Providers initialBranding={branding}>{children}</Providers></LanguageProvider>
