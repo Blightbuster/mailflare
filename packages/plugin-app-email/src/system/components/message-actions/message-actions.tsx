@@ -3,7 +3,7 @@
 import { createElement, useCallback, useMemo, useState } from "react";
 import { confirmDestructive, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, Toolbar, ToolbarOverflow, type ToolbarAction } from "@mailflare/plugin-sdk/host/design-system";
 import { usePathname, useRouter } from "next/navigation";
-import { Archive, ArchiveRestore, Ban, BellOff, Clock, FileCode2, Inbox, Note, ShieldAlert, ShieldCheck, Tag, Trash2 } from "@mailflare/plugin-sdk/host/components/icons";
+import { Archive, ArchiveRestore, Ban, BellOff, Clock, FileCode2, Inbox, Note, ShieldAlert, ShieldCheck, Sparkles, Tag, Trash2 } from "@mailflare/plugin-sdk/host/components/icons";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
 import { useSelectedMailbox } from "@mailflare/plugin-sdk/host/components/mailbox-provider";
 import { useMessageCounts } from "@mailflare/plugin-sdk/host/hooks/use-message-counts";
@@ -16,6 +16,8 @@ import { useAutoAdvance } from "../messages/message-detail-navigation";
 import { useConversationNotes } from "../messages/conversation-notes-context";
 import { MessageSnoozeDialog } from "./message-snooze-dialog";
 import { MessageLabelsDialog } from "../labels/message-labels-dialog";
+import { AiReplyDialog } from "@mailflare/plugin-sdk/host/components/message-actions/ai-reply-dialog";
+import { useAssistantAvailability } from "@mailflare/plugin-sdk/host/app/(dashboard)/use-assistant-availability";
 import { requestUnsubscribe } from "@mailflare/plugin-sdk/host/components/messages/unsubscribe-button-utils";
 import { useHotkeys, useShortcuts } from "@mailflare/plugin-sdk/host/components/shortcuts";
 import type { BulkMessageAction } from "@mailflare/plugin-sdk/host/app/api/messages/bulk/types";
@@ -71,6 +73,8 @@ export function MessageActions({
 	const [sourceOpen, setSourceOpen] = useState(false);
 	const [snoozeOpen, setSnoozeOpen] = useState(false);
 	const [labelsOpen, setLabelsOpen] = useState(false);
+	const [aiReplyOpen, setAiReplyOpen] = useState(false);
+	const assistantEnabled = useAssistantAvailability();
 
 	const runAction = useCallback(async (action: BulkMessageAction, options: { undo?: boolean } = {}) => {
 		setPendingAction(action);
@@ -353,6 +357,15 @@ export function MessageActions({
 			group: "secondary",
 		});
 	}
+	if (assistantEnabled) {
+		inlineActions.push({
+			id: "aiReply",
+			label: t("aiReply.button"),
+			icon: <Sparkles size={iconSize} />,
+			onSelect: () => setAiReplyOpen(true),
+			group: "secondary",
+		});
+	}
 
 	return (
 		<Toolbar aria-label={t("toolbar.messageActions")} className="ml-4.5 flex-1 text-fg">
@@ -424,6 +437,9 @@ export function MessageActions({
 			<MessageSourceDialog messageId={messageId} open={sourceOpen} onOpenChange={setSourceOpen} />
 			<MessageSnoozeDialog messageId={messageId} open={snoozeOpen} onOpenChange={setSnoozeOpen} />
 			{mailboxId && <MessageLabelsDialog messageId={messageId} mailboxId={mailboxId} open={labelsOpen} onOpenChange={setLabelsOpen} />}
+			{assistantEnabled && (
+				<AiReplyDialog key={messageId} messageId={messageId} open={aiReplyOpen} onOpenChange={setAiReplyOpen} onUse={async (text) => handleReply("reply", text)} />
+			)}
 		</Toolbar>
 	);
 }

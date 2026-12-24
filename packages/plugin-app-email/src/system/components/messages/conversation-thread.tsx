@@ -11,6 +11,7 @@ import { useRemoteContent } from "./use-remote-content";
 import { getMessageBodyDisplay, resolveInlineAttachmentUrls } from "../../lib/email/reader/utils";
 
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
+import { useSelectedMailbox } from "@mailflare/plugin-sdk/host/components/mailbox-provider";
 import { cn } from "@mailflare/plugin-sdk/host/lib/utils";
 import type { ConversationMessageCardProps, ConversationThreadProps } from "./conversation-thread-types";
 import { ThreadMessageActions } from "./thread-message-actions";
@@ -154,6 +155,9 @@ export function ConversationMessageCard({
 	showFullRecipientAddresses = false,
 }: ConversationMessageCardProps) {
 	const { t } = useLanguage();
+	const { mailboxes } = useSelectedMailbox();
+	// Only ask for the mailbox picture when it has one; a missing picture answers 404.
+	const mailboxHasAvatar = !!mailboxes.find((mailbox) => mailbox.id === mailboxId)?.hasAvatar;
 	const [locallyExpanded, setLocallyExpanded] = useState(defaultExpanded);
 	const [locallyRead, setLocallyRead] = useState(message.read);
 	const [detailsOpen, setDetailsOpen] = useState(false);
@@ -225,7 +229,7 @@ export function ConversationMessageCard({
 							address={message.fromAddr}
 							name={sender}
 							hasManagedAvatar={message.fromContactHasAvatar}
-							managedAvatarUrl={outbound && mailboxId ? `/api/mailboxes/${mailboxId}/avatar` : undefined}
+							managedAvatarUrl={outbound && mailboxId && mailboxHasAvatar ? `/api/mailboxes/${mailboxId}/avatar` : undefined}
 							className={cn("sm:-ml-12", expanded && "mt-1")}
 						/>
 						<span className="min-w-0 flex-1">

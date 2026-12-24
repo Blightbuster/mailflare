@@ -247,9 +247,13 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
   const fromName = headerParties?.fromName ?? "";
   const fromAddress = headerParties?.fromAddress ?? "";
   const ownAddresses = messageMailbox
-    ? messageMailbox.senderAddresses?.length
-      ? messageMailbox.senderAddresses
-      : [`${messageMailbox.localPart}@${messageMailbox.hostname}`]
+    ? [
+      ...(messageMailbox.senderAddresses?.length
+        ? messageMailbox.senderAddresses
+        : [`${messageMailbox.localPart}@${messageMailbox.hostname}`]),
+      // Catch-all domains: any address on them is ours, so replies keep the alias.
+      ...(messageMailbox.catchAllDomains ?? []).map((domain) => `*@${domain}`),
+    ]
     : [];
   const ownAddress = message ? getOwnAddressForMessage(message, ownAddresses) : "";
   const canUnsubscribe = message?.direction === "inbound" && message.status !== "spam" && !!message.hasUnsubscribe;
@@ -397,8 +401,8 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
                 mailboxId={message.mailboxId}
                 address={message.fromAddr}
                 name={fromName}
-                hasManagedAvatar={message.direction === "inbound"}
-                managedAvatarUrl={message.direction === "outbound" && message.mailboxId
+                hasManagedAvatar={message.direction === "inbound" && !!message.fromContactHasAvatar}
+                managedAvatarUrl={message.direction === "outbound" && message.mailboxId && messageMailbox?.id === message.mailboxId && messageMailbox.hasAvatar
                   ? `/api/mailboxes/${message.mailboxId}/avatar`
                   : undefined}
                 className="mt-2 sm:-ml-12"
@@ -586,6 +590,7 @@ function MessageDetailContent({ messageId }: { messageId: string }) {
     </div>
     <MessageReplyBar
       key={message.id}
+      messageId={message.id}
       mailboxId={message.mailboxId}
       senderAddress={message.fromAddr}
       direction={message.direction}
