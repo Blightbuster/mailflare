@@ -6,6 +6,7 @@ import { DRAFT_FILTER_PARAMS, draftsVisibleTo } from "@mailflare/plugin-sdk/host
 import { isMissingTableError } from "@mailflare/plugin-sdk/host/lib/database-errors";
 import { listFoldersByMailbox, listJmapMailboxes } from "./access";
 import { encodeMailboxRef, SYSTEM_ROLES } from "./ids";
+import { hiddenLabelIds } from "./labels";
 import type { AccessibleMailbox, JmapContext } from "./types";
 import { coalesceChanges, formatState, parseState } from "./changes-utils";
 
@@ -16,10 +17,12 @@ import { coalesceChanges, formatState, parseState } from "./changes-utils";
  * change or a mode flip alters the fingerprint, so a `Foo/changes` call from an older
  * state answers `cannotCalculateChanges` and the client resyncs. A mode flip writes no
  * change-log row, so the fingerprint is the only way clients learn the keyword moved.
+ * The labels hidden from the Inbox are in it for the same reason: hiding one moves mail
+ * out of the Inbox without touching a message.
  */
 async function accessFingerprint(ctx: JmapContext, mailboxes: AccessibleMailbox[]): Promise<string> {
-	const promoting = await promotingMailboxIds(ctx, new Set(mailboxes.map((m) => m.id)));
-	const material = JSON.stringify([mailboxes.map((m) => [m.id, m.permission]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))), promoting]);
+	const [promoting, hidden] = await Promise.all([promotingMailboxIds(ctx, new Set(mailboxes.map((m) => m.id))), hiddenLabelIds(ctx)]);
+	const material = JSON.stringify([mailboxes.map((m) => [m.id, m.permission]).sort((a, b) => String(a[0]).localeCompare(String(b[0]))), promoting, ...(hidden.length ? [[...hidden].sort()] : [])]);
 	const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(material));
 	return Array.from(new Uint8Array(digest).slice(0, 8), (b) => b.toString(16).padStart(2, "0")).join("");
 }

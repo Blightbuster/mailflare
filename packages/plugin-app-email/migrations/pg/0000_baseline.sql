@@ -551,6 +551,8 @@ CREATE TABLE "jmap_query_cache" (
 --> statement-breakpoint
 CREATE INDEX "jmap_query_cache_scope_seq_idx" ON "jmap_query_cache" USING btree ("scope","seq");
 --> statement-breakpoint
+ALTER TABLE "folders" ADD COLUMN "hide_from_inbox" boolean DEFAULT false NOT NULL;
+--> statement-breakpoint
 CREATE TABLE "conversation_labels" (
 	"id" text PRIMARY KEY NOT NULL,
 	"folder_id" text NOT NULL,

@@ -8,7 +8,8 @@ import { getEnv } from "@mailflare/plugin-sdk/host/lib/cloudflare";
 import { scheduledMessageCondition } from "@mailflare/plugin-sdk/host/lib/email/scheduled";
 import { draftsVisibleTo } from "@mailflare/plugin-sdk/host/lib/email/draft-access";
 import { countInboxLabels } from "@mailflare/plugin-sdk/host/lib/labels/service";
-import { activePromotionModes, applyPromotionCounts, buildMessageCounts } from "./utils";
+import { activePromotionModes, applyHiddenLabelCounts, applyPromotionCounts, buildMessageCounts } from "./utils";
+import { hiddenFromInbox, loadInboxHiddenFolderIds } from "@mailflare/plugin-sdk/host/lib/folders/inbox-scope";
 import { loadPromotionModes } from "@mailflare/plugin-sdk/host/lib/promotions/settings";
 import { getMailboxAccessLevel, listAccessibleMailboxIds } from "@mailflare/plugin-sdk/host/lib/mailboxes/access";
 import { appGate } from "@mailflare/plugin-sdk/host/lib/apps/gate";
@@ -46,7 +47,7 @@ async function getHandler(request: Request) {
 	conditions.push(draftsVisibleTo(user.id));
 
 	// None of these needs another's result, and each can be a network round trip.
-	const [rows, labelCounts, modes] = await Promise.all([
+	const [rows, labelCounts, modes, hiddenLabelIds] = await Promise.all([
 		db
 			.select({
 				mailboxId: messages.mailboxId,
@@ -72,6 +73,7 @@ async function getHandler(request: Request) {
 			),
 		countInboxLabels(db, and(...conditions)!),
 		loadPromotionModes(db, mailboxIds),
+		loadInboxHiddenFolderIds(db, mailboxIds),
 	]);
 
 	const counts = buildMessageCounts(rows);
@@ -86,6 +88,7 @@ async function getHandler(request: Request) {
 	// Promotions get their own query, and only for mailboxes that opted in, so the grouped query above is unchanged.
 	counts.promotionModes = activePromotionModes(modes);
 	const activeIds = Object.keys(counts.promotionModes);
+	const separateIds = new Set(activeIds.filter((id) => modes.get(id) === "separate"));
 	if (activeIds.length > 0) {
 		const promotionRows = await db
 			.select({ mailboxId: messages.mailboxId, read: messages.read, total: count() })
@@ -99,7 +102,22 @@ async function getHandler(request: Request) {
 				or(isNull(messages.snoozedUntil), lte(messages.snoozedUntil, new Date())),
 			))
 			.groupBy(messages.mailboxId, messages.read);
-		applyPromotionCounts(counts, promotionRows, new Set(activeIds.filter((id) => modes.get(id) === "separate")));
+		applyPromotionCounts(counts, promotionRows, separateIds);
+	}
+	if (hiddenLabelIds.length > 0) {
+		const hiddenRows = await db
+			.select({ mailboxId: messages.mailboxId, read: messages.read, category: messages.category, total: count() })
+			.from(messages)
+			.where(and(
+				...conditions,
+				eq(messages.direction, "inbound"),
+				eq(messages.status, "received"),
+				isNull(messages.folderId),
+				or(isNull(messages.snoozedUntil), lte(messages.snoozedUntil, new Date())),
+				hiddenFromInbox(),
+			))
+			.groupBy(messages.mailboxId, messages.read, messages.category);
+		applyHiddenLabelCounts(counts, hiddenRows, separateIds);
 	}
 
 	return NextResponse.json({ counts });

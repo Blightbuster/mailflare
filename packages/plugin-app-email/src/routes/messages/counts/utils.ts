@@ -95,6 +95,25 @@ export function applyPromotionCounts(
 	}
 }
 
+/**
+ * Takes conversations under a label hidden from the Inbox out of the Inbox counts. `rows` are their unsnoozed inbox
+ * messages. Promotions of `separateIds` mailboxes were already taken out by `applyPromotionCounts`.
+ */
+export function applyHiddenLabelCounts(
+	counts: MessageCounts,
+	rows: { mailboxId: string | null; read: boolean; category: string | null; total: number }[],
+	separateIds: ReadonlySet<string>,
+): void {
+	for (const row of rows) {
+		if (row.category === "promotions" && row.mailboxId && separateIds.has(row.mailboxId)) continue;
+		const weight = Number(row.total) || 0;
+		counts.folders.inbox.total -= weight;
+		if (!row.read) counts.folders.inbox.unread -= weight;
+		const mailbox = counts.mailboxes.find((entry) => entry.mailboxId === row.mailboxId);
+		if (mailbox) mailbox.inbox -= weight;
+	}
+}
+
 export function getFolderLabelCount(folder: MessageFolder, counts: MessageCounts["folders"]) {
 	return counts[folder].unread;
 }

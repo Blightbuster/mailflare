@@ -22,7 +22,7 @@ CREATE TABLE `folders` (
 	`user_id` text NOT NULL,
 	`mailbox_id` text NOT NULL,
 	`name` text NOT NULL,
-	`created_at` integer NOT NULL, `color` text DEFAULT '#2563eb' NOT NULL,
+	`created_at` integer NOT NULL, `color` text DEFAULT '#2563eb' NOT NULL, `hide_from_inbox` integer DEFAULT false NOT NULL,
 	FOREIGN KEY (`user_id`) REFERENCES `users`(`id`) ON UPDATE no action ON DELETE cascade,
 	FOREIGN KEY (`mailbox_id`) REFERENCES `mailboxes`(`id`) ON UPDATE no action ON DELETE cascade
 )

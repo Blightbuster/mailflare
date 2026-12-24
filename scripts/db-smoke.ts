@@ -6,9 +6,10 @@
 import { auditLogs } from "@/db/schema";
 import { and, eq, sql } from "drizzle-orm";
 import { createDb } from "@/db";
-import { bookingEvents, users, domains, mailboxes, messages, calendarEvents, contacts, contactDetails, davCalendarObjects, davCards, davCollections, folders, jmapChanges, appSettings, webhooks, spamTokenStats, spamReputation, mailboxPromotionSettings, emailSuppressions, domainDeliverability } from "@/db/schema";
+import { bookingEvents, conversationLabels, users, domains, mailboxes, messages, calendarEvents, contacts, contactDetails, davCalendarObjects, davCards, davCollections, folders, jmapChanges, appSettings, webhooks, spamTokenStats, spamReputation, mailboxPromotionSettings, emailSuppressions, domainDeliverability } from "@/db/schema";
 import { getDatabaseConfig } from "@/db/with-database";
 import { openExternalDatabase } from "@/db/external";
+import { hiddenFromInbox, loadInboxHiddenFolderIds } from "@/lib/folders/inbox-scope";
 import { staleGuard } from "@/lib/dav/writes";
 import { mirrorCardStatements } from "../packages/plugin-app-contacts/src/dav/contact-mirror";
 import { seedStep } from "../packages/plugin-app-contacts/src/dav/contact-seed";
@@ -111,6 +112,23 @@ const inserted = await db.insert(folders).values({ id: `fld_${stamp}`, userId, m
 check("insert onConflictDoNothing returning", inserted.length === 1);
 const duplicate = await db.insert(folders).values({ id: `fld_${stamp}`, userId, mailboxId: `mbx_${stamp}`, name: "F" } as never).onConflictDoNothing().returning({ id: folders.id });
 check("insert onConflictDoNothing (duplicate)", duplicate.length === 0);
+
+{
+	// Labels and the Inbox: the change-log triggers of the email app, a renamed-only-by-case sibling, and labels below a hidden one.
+	const mailboxId = `mbx_${stamp}`;
+	const logged = async () => Number((await db.all<{ n: number }>(sql`SELECT count(*) AS n FROM jmap_changes WHERE mailbox_id = ${mailboxId}`))[0].n);
+	await db.insert(folders).values([{ id: `fld_deep_${stamp}`, userId, mailboxId, name: "F/Deep" }, { id: `fld_other_${stamp}`, userId, mailboxId, name: "Fx" }]);
+	const before = await logged();
+	await db.insert(conversationLabels).values({ id: `lbl_${stamp}`, folderId: `fld_deep_${stamp}`, mailboxId, threadKey: `msg_${stamp}` });
+	check("labelling a conversation writes jmap_changes", (await logged()) === before + 1);
+	const inbox = () => db.select({ id: messages.id }).from(messages).where(and(eq(messages.mailboxId, mailboxId), hiddenFromInbox()));
+	check("nothing is hidden by default", (await inbox()).length === 0 && (await loadInboxHiddenFolderIds(db, [mailboxId])).length === 0);
+	await db.update(folders).set({ hideFromInbox: true }).where(eq(folders.id, `fld_${stamp}`));
+	check("a label below a hidden one is hidden", (await inbox()).length === 1 && [...await loadInboxHiddenFolderIds(db, [mailboxId])].sort().join() === [`fld_${stamp}`, `fld_deep_${stamp}`].sort().join());
+	const labelled = await logged();
+	await db.delete(conversationLabels).where(eq(conversationLabels.id, `lbl_${stamp}`));
+	check("removing a label writes jmap_changes", (await logged()) === labelled + 1 && (await inbox()).length === 0);
+}
 
 await db.insert(spamTokenStats).values({ mailboxId: `mbx_${stamp}`, token: "t", spamCount: 1, hamCount: 0, updatedAt: new Date() } as never)
 	.onConflictDoUpdate({ target: [spamTokenStats.mailboxId, spamTokenStats.token], set: { spamCount: sql`${spamTokenStats.spamCount} + 1` } });

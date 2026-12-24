@@ -1,5 +1,6 @@
 "use client";
 
+import { folderOptions } from "@mailflare/plugin-sdk/host/lib/folders/tree-utils";
 import { Archive, ArchiveRestore, ChevronDown, FolderInput, Inbox, Mail, MailOpen, MoreVertical, ShieldAlert, ShieldCheck, Tag, Trash2, Undo2, X } from "@mailflare/plugin-sdk/host/components/icons";
 import { useLanguage } from "@mailflare/plugin-sdk/host/components/language-provider";
 import { Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger, Toolbar, ToolbarButton, Tooltip } from "@mailflare/plugin-sdk/host/design-system";
@@ -78,9 +79,9 @@ export function BulkMessageToolbar({
 						<>
 							<DropdownMenuSeparator />
 							<DropdownMenuLabel>{t("navigation.folders")}</DropdownMenuLabel>
-							{folders.map((item) => (
+							{folderOptions(folders).map(({ folder: item, label, depth }) => (
 								<DropdownMenuItem key={item.id} icon={<Tag className="h-4 w-4" style={{ color: item.color }} />} onSelect={() => onAction("folder", item.id)}>
-									<span className="block truncate">{item.name}</span>
+									<span className="block truncate" style={{ paddingLeft: `${depth}rem` }}>{label}</span>
 								</DropdownMenuItem>
 							))}
 						</>

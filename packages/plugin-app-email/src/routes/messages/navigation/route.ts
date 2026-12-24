@@ -4,6 +4,7 @@ import type { SQL } from "drizzle-orm";
 import type { AppDatabase } from "@mailflare/plugin-sdk/host/db";
 import { scheduledMessageCondition } from "@mailflare/plugin-sdk/host/lib/email/scheduled";
 import { draftsVisibleTo } from "@mailflare/plugin-sdk/host/lib/email/draft-access";
+import { inboxFolderCondition } from "@mailflare/plugin-sdk/host/lib/folders/inbox-scope";
 import { getDb } from "@mailflare/plugin-sdk/host/db";
 import { messages } from "@mailflare/plugin-sdk/host/db/schema";
 import { getCurrentUser } from "@mailflare/plugin-sdk/host/lib/auth/cookies";
@@ -59,6 +60,10 @@ async function getHandler(request: Request) {
 		conditions.push(eq(messages.status, "received"));
 		if (!folderId) {
 			conditions.push(isNull(messages.folderId));
+			if (!labelId) {
+				const labelled = await inboxFolderCondition(db, scope);
+				if (labelled) conditions.push(labelled);
+			}
 			conditions.push(or(isNull(messages.snoozedUntil), lte(messages.snoozedUntil, new Date()))!);
 			// Same predicate as the list, so reader prev/next never steps onto a row the list hides.
 			const hidden = await categoryScopeCondition(db, scope, "inbox");

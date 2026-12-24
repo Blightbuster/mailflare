@@ -8,6 +8,7 @@ import { useLanguage } from "@/components/language-provider";
 import { RemoteContentSettings } from "@/components/settings/remote-content-settings";
 import { RecipientAddressSettings } from "@/components/settings/recipient-address-settings";
 import { ComposeDefaultsSettings } from "@/components/settings/compose-defaults-settings";
+import { InboxFolderSettings } from "@/components/settings/inbox-folder-settings";
 import { InboxShortcutsSettings } from "@/components/settings/inbox-shortcuts-settings";
 import { MailboxAutoReplyForm } from "@/components/settings/mailbox-auto-reply-form";
 import { SpamFilterSettings } from "@/components/settings/spam-filter-settings";
@@ -73,6 +74,9 @@ export default function SettingsInboxPage() {
 			</SettingsSection>
 			<SettingsSection title={t("settingsPage.inbox.compose")} description={t("settingsPage.inbox.composeDescription")}>
 				<ComposeDefaultsSettings />
+			</SettingsSection>
+			<SettingsSection title={t("settingsPage.inbox.folders")} description={t("settingsPage.inbox.foldersDescription")}>
+				<InboxFolderSettings />
 			</SettingsSection>
 			<SettingsSection title={t("settingsPage.inbox.spamProtection")} description={t("settingsPage.inbox.spamProtectionDescription")}>
 				<SpamFilterSettings />

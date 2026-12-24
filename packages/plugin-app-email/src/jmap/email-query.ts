@@ -6,17 +6,23 @@ import { KEYWORD_DRAFT, KEYWORD_FLAGGED, KEYWORD_PROMOTION, KEYWORD_SEEN } from 
 import { invalidArguments, unsupportedFilter } from "./errors";
 import { normalizeMessageId } from "@mailflare/plugin-sdk/host/lib/email/threading";
 import { decodeMailboxRef, roleToStatus } from "./ids";
+import { LABELLED_STATUSES } from "./labels";
+import { hiddenFromInbox } from "@mailflare/plugin-sdk/host/lib/folders/inbox-scope";
+import { hasLabelId } from "@mailflare/plugin-sdk/host/lib/labels/conditions";
 import type { Comparator, Filter, FilterCondition, MailboxRef } from "./types";
 
-/** The SQL predicate for "is in this JMAP Mailbox". */
-export function mailboxRefCondition(ref: MailboxRef): SQL {
+/** The SQL predicate for "is in this JMAP Mailbox", the same rule as `mailboxIdsFor`. */
+export function mailboxRefCondition(ref: MailboxRef, hasHiddenLabels = false): SQL {
 	const base = eq(messages.mailboxId, ref.mailboxId);
 	if (ref.kind === "account") return base;
 	// isNotNull keeps the predicate false rather than NULL for unfiled rows, so a
 	// negated folder condition (inMailboxOtherThan, NOT) still matches them.
-	if (ref.kind === "folder") return and(base, isNotNull(messages.folderId), eq(messages.folderId, ref.folderId))!;
+	if (ref.kind === "folder") {
+		const labelled = and(isNull(messages.folderId), inArray(messages.status, LABELLED_STATUSES), hasLabelId(ref.folderId));
+		return and(base, or(and(isNotNull(messages.folderId), eq(messages.folderId, ref.folderId)), labelled))!;
+	}
 	const status = roleToStatus(ref.role);
-	if (ref.role === "inbox") return and(base, eq(messages.status, status), isNull(messages.folderId))!;
+	if (ref.role === "inbox") return and(base, eq(messages.status, status), isNull(messages.folderId), hasHiddenLabels ? not(hiddenFromInbox()) : undefined)!;
 	if (ref.role === "sent") return and(base, inArray(messages.status, ["sent", "queued", "failed"]), isNull(messages.folderId))!;
 	return and(base, eq(messages.status, status), isNull(messages.folderId))!;
 }
@@ -80,17 +86,17 @@ function headerCondition(header: string[]): SQL {
 	}
 }
 
-function conditionToSql(condition: FilterCondition, accessible: Set<string>, viewerId: string): SQL[] {
+function conditionToSql(condition: FilterCondition, accessible: Set<string>, viewerId: string, hasHiddenLabels = false): SQL[] {
 	const parts: SQL[] = [];
 	if (condition.inMailbox !== undefined) {
 		const ref = decodeMailboxRef(condition.inMailbox);
 		if (!ref || !accessible.has(ref.mailboxId)) throw invalidArguments(`Unknown mailbox ${condition.inMailbox}`);
-		parts.push(mailboxRefCondition(ref));
+		parts.push(mailboxRefCondition(ref, hasHiddenLabels));
 	}
 	if (condition.inMailboxOtherThan) {
 		for (const id of condition.inMailboxOtherThan) {
 			const ref = decodeMailboxRef(id);
-			if (ref && accessible.has(ref.mailboxId)) parts.push(not(mailboxRefCondition(ref)));
+			if (ref && accessible.has(ref.mailboxId)) parts.push(not(mailboxRefCondition(ref, hasHiddenLabels)));
 		}
 	}
 	if (condition.before) parts.push(lt(messages.createdAt, new Date(condition.before)));
@@ -133,11 +139,11 @@ function conditionToSql(condition: FilterCondition, accessible: Set<string>, vie
 }
 
 /** FilterOperator trees become nested AND/OR/NOT; a bare condition is an AND of its fields. */
-export function filterToSql(filter: Filter | null | undefined, accessible: Set<string>, viewerId: string): SQL | undefined {
+export function filterToSql(filter: Filter | null | undefined, accessible: Set<string>, viewerId: string, hasHiddenLabels = false): SQL | undefined {
 	if (!filter) return undefined;
 	if ("operator" in filter) {
 		// An empty condition (`{}`) matches every email, so it stays a child instead of being dropped (RFC 8621 4.4.1).
-		const children = (filter.conditions ?? []).map((child) => filterToSql(child, accessible, viewerId) ?? matchEverything);
+		const children = (filter.conditions ?? []).map((child) => filterToSql(child, accessible, viewerId, hasHiddenLabels) ?? matchEverything);
 		if (children.length === 0) return undefined;
 		if (filter.operator === "AND") return and(...children);
 		if (filter.operator === "OR") return or(...children);
@@ -145,7 +151,7 @@ export function filterToSql(filter: Filter | null | undefined, accessible: Set<s
 		if (filter.operator === "NOT") return not(or(...children)!);
 		throw invalidArguments(`Unknown operator ${String(filter.operator)}`);
 	}
-	const parts = conditionToSql(filter, accessible, viewerId);
+	const parts = conditionToSql(filter, accessible, viewerId, hasHiddenLabels);
 	return parts.length ? and(...parts) : undefined;
 }
 

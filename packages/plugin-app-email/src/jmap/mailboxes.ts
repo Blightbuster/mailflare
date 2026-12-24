@@ -1,9 +1,14 @@
 import { and, count, eq, inArray, isNull, sql } from "drizzle-orm";
 import { mailboxChangesSince } from "./changes";
-import { folders, messages } from "@mailflare/plugin-sdk/host/db/schema";
+import { conversationLabels, folders, messages } from "@mailflare/plugin-sdk/host/db/schema";
 import { draftsVisibleTo } from "@mailflare/plugin-sdk/host/lib/email/draft-access";
 import { newId } from "@mailflare/plugin-sdk/host/lib/ids";
+import { hiddenFromInbox } from "@mailflare/plugin-sdk/host/lib/folders/inbox-scope";
+import { labelledMessages } from "@mailflare/plugin-sdk/host/lib/labels/conditions";
+import { isMissingTableError } from "@mailflare/plugin-sdk/host/lib/database-errors";
 import { JmapError } from "./errors";
+import { mailboxRefCondition } from "./email-query";
+import { hiddenLabelIds, LABELLED_STATUSES } from "./labels";
 import { decodeMailboxRef, encodeMailboxRef, roleToStatus, SYSTEM_ROLES } from "./ids";
 import { getMailboxState } from "./state";
 import type { AccessibleMailbox, JmapContext, JmapMethodHandler, SystemRole } from "./types";
@@ -24,12 +29,32 @@ type Counts = { total: number; unread: number };
 
 /**
  * Per-mailbox tallies in one pass: rows grouped by (mailbox, status, folder)
- * are folded into the JMAP Mailbox each combination belongs to.
+ * are folded into the JMAP Mailbox each combination belongs to. Folders then
+ * add the mail their label is on, and the Inbox loses what a hidden label holds.
  */
 async function loadCounts(ctx: JmapContext, mailboxIds: string[]): Promise<ReadonlyMap<string, Counts>> {
 	// The grouped scan reads every message of the mailboxes, and clients ask for it on every poll.
 	// Cached as entries: the stored layer keeps JSON.
 	return new Map(await cachedForState(ctx, `mailbox-counts\n${[...mailboxIds].sort().join(",")}`, async () => [...(await scanCounts(ctx, mailboxIds))]));
+}
+
+const unreadSum = sql<number>`sum(case when not ${messages.read} and ${messages.direction} = 'inbound' then 1 else 0 end)`;
+
+/** Messages per label, for the statuses that are listed under one. */
+async function scanLabelCounts(ctx: JmapContext, mailboxIds: string[]) {
+	// UNION drops a message matched both by its thread id and by its own id.
+	const pairs = labelledMessages(sql`${conversationLabels.folderId} AS label_id, ${messages.id} AS message_id`, undefined, sql`UNION`);
+	try {
+		return await ctx.db
+			.select({ mailboxId: messages.mailboxId, folderId: sql<string>`labelled.label_id`, total: count(), unread: unreadSum })
+			.from(sql`(${pairs}) AS labelled`)
+			.crossJoin(messages)
+			.where(and(eq(messages.id, sql`labelled.message_id`), inArray(messages.mailboxId, mailboxIds), inArray(messages.status, LABELLED_STATUSES), isNull(messages.folderId), draftsVisibleTo(ctx.auth.userId)))
+			.groupBy(messages.mailboxId, sql`labelled.label_id`);
+	} catch (error) {
+		if (isMissingTableError(error)) return [];
+		throw error;
+	}
 }
 
 async function scanCounts(ctx: JmapContext, mailboxIds: string[]): Promise<Map<string, Counts>> {
@@ -41,7 +66,7 @@ async function scanCounts(ctx: JmapContext, mailboxIds: string[]): Promise<Map<s
 			status: messages.status,
 			folderId: messages.folderId,
 			total: count(),
-			unread: sql<number>`sum(case when not ${messages.read} and ${messages.direction} = 'inbound' then 1 else 0 end)`,
+			unread: unreadSum,
 		})
 		.from(messages)
 		.where(and(inArray(messages.mailboxId, mailboxIds), draftsVisibleTo(ctx.auth.userId)))
@@ -60,6 +85,19 @@ async function scanCounts(ctx: JmapContext, mailboxIds: string[]): Promise<Map<s
 		}
 		const role = statusRole(row.status);
 		if (role) add(encodeMailboxRef({ kind: "role", mailboxId: row.mailboxId, role }), row);
+	}
+	for (const row of await scanLabelCounts(ctx, mailboxIds)) {
+		if (row.mailboxId) add(encodeMailboxRef({ kind: "folder", mailboxId: row.mailboxId, folderId: row.folderId }), row);
+	}
+	if ((await hiddenLabelIds(ctx)).length > 0) {
+		const hidden = await ctx.db
+			.select({ mailboxId: messages.mailboxId, total: count(), unread: unreadSum })
+			.from(messages)
+			.where(and(inArray(messages.mailboxId, mailboxIds), eq(messages.status, "received"), isNull(messages.folderId), draftsVisibleTo(ctx.auth.userId), hiddenFromInbox()))
+			.groupBy(messages.mailboxId);
+		for (const row of hidden) {
+			if (row.mailboxId) add(encodeMailboxRef({ kind: "role", mailboxId: row.mailboxId, role: "inbox" }), { total: -row.total, unread: -Number(row.unread ?? 0) });
+		}
 	}
 	return result;
 }
@@ -271,15 +309,16 @@ export const mailboxSet: JmapMethodHandler = async (ctx, args) => {
 			notDestroyed[id] = { type: "notFound" };
 			continue;
 		}
-		if (args.onDestroyRemoveEmails) {
-			await ctx.db.update(messages).set({ status: "trash", folderId: null }).where(and(eq(messages.folderId, ref.folderId), eq(messages.mailboxId, mailbox.id)));
-		} else {
-			const [inUse] = await ctx.db.select({ n: count() }).from(messages).where(and(eq(messages.folderId, ref.folderId), eq(messages.mailboxId, mailbox.id), isNull(messages.snoozedUntil)));
-			if ((inUse?.n ?? 0) > 0) {
+		// A folder is a label: its mail stays where it is and only loses the label, so there is nothing to trash.
+		if (!args.onDestroyRemoveEmails) {
+			const [inUse] = await ctx.db.select({ id: messages.id }).from(messages).where(mailboxRefCondition(ref)).limit(1);
+			if (inUse) {
 				notDestroyed[id] = { type: "mailboxHasEmail" };
 				continue;
 			}
 		}
+		// Before the folder: MySQL runs no triggers for rows a foreign key removes, and clients learn of the change from them.
+		await ctx.db.delete(conversationLabels).where(eq(conversationLabels.folderId, ref.folderId));
 		await ctx.db.delete(folders).where(and(eq(folders.id, ref.folderId), eq(folders.mailboxId, mailbox.id)));
 		destroyed.push(id);
 	}

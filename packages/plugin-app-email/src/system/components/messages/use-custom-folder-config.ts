@@ -3,6 +3,7 @@
 import { Tag } from "@mailflare/plugin-sdk/host/components/icons";
 import { useEffect, useMemo, useState } from "react";
 import { useSelectedMailbox } from "@mailflare/plugin-sdk/host/components/mailbox-provider";
+import { folderLabel } from "@mailflare/plugin-sdk/host/lib/folders/tree-utils";
 import { getMailboxFolders } from "@mailflare/plugin-sdk/host/lib/folders/client";
 import type { CustomFolderSummary } from "./custom-folder-config-types";
 import type { MessageFolderConfig } from "@mailflare/plugin-sdk/host/components/messages/types";
@@ -26,7 +27,7 @@ export function useCustomFolderConfig(folderId: string): MessageFolderConfig {
 			.then((data) => {
 				if (cancelled) return;
 				const folder = data.folders?.find((item) => item.id === folderId);
-				if (folder) setFolderName(folder.name);
+				if (folder) setFolderName(folderLabel(folder.name));
 			})
 			.catch(() => {});
 

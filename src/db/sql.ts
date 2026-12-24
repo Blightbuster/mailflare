@@ -39,6 +39,11 @@ export function charIndex(haystack: AnyColumn | SQL, needle: string): SQL {
 	return dialect === "postgres" ? sql`strpos(${haystack}, ${needle})` : sql`instr(${haystack}, ${needle})`;
 }
 
+/** Whether `text` begins with the text `prefix`; both are SQL, so the prefix needs no pattern escaping. */
+export function startsWith(text: AnyColumn | SQL, prefix: SQL): SQL {
+	return dialect === "postgres" ? sql`strpos(${text}, ${prefix}) = 1` : sql`instr(${text}, ${prefix}) = 1`;
+}
+
 /** String concatenation; `||` is logical OR on MySQL. String arguments are SQL literals, so pass constants only. */
 export function concatText(...parts: Array<SQL | string>): SQL {
 	const list = parts.map((part) => (typeof part === "string" ? sql.raw(`'${part.replace(/'/g, "''")}'`) : part));

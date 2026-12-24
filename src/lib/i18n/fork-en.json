@@ -14,5 +14,22 @@
 	"aiReply.revise": "Revise",
 	"aiReply.use": "Use reply",
 	"aiReply.startOver": "Start over",
-	"aiReply.error": "The AI could not write the reply."
+	"aiReply.error": "The AI could not write the reply.",
+	"navigation.parentFolder": "Parent label",
+	"navigation.noParentFolder": "None (top level)",
+	"navigation.createSubfolder": "New label inside",
+	"navigation.moveFolderUp": "Move up",
+	"navigation.moveFolderDown": "Move down",
+	"navigation.deleteFolder": "Delete label",
+	"navigation.deleteFolderFailed": "Could not delete label",
+	"navigation.deleteFolderConfirm": "Delete the label “{name}”? Its messages are kept and only lose the label.",
+	"navigation.deleteFolderTreeConfirm": "Delete the label “{name}” and the labels inside it ({count})? Their messages are kept and only lose the labels.",
+	"navigation.folderActions": "Actions for {name}",
+	"navigation.expandFolder": "Expand {name}",
+	"navigation.collapseFolder": "Collapse {name}",
+	"settingsPage.inbox.folders": "Labels in Inbox",
+	"settingsPage.inbox.foldersDescription": "The Inbox shows all received mail, including mail with labels.",
+	"settings.inboxFolders.help": "Tick the labels whose mail should stay out of the Inbox. This includes the labels inside them. The mail is still under its label.",
+	"settings.inboxFolders.none": "This mailbox has no labels yet.",
+	"settings.inboxFolders.error": "The label setting could not be saved."
 }

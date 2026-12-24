@@ -5,6 +5,7 @@ import { htmlToReadableText } from "@mailflare/plugin-sdk/host/lib/email/reply-c
 import type { PromotionMode } from "@mailflare/plugin-sdk/host/lib/promotions/settings";
 import { KEYWORD_DRAFT, KEYWORD_FLAGGED, KEYWORD_PROMOTION, KEYWORD_SEEN } from "./constants";
 import { attachmentBlobId, encodeMailboxRef, messageBlobId, statusToRole } from "./ids";
+import { showsLabels, type LabelView } from "./labels";
 import type { EmailAddressObject, EmailBodyPart, JmapContext } from "./types";
 
 type MessageRow = typeof messages.$inferSelect;
@@ -19,11 +20,21 @@ export function toAddressObjects(value: string | null | undefined): EmailAddress
 	});
 }
 
-export function mailboxIdsFor(row: MessageRow): Record<string, boolean> {
+/**
+ * The Mailboxes a message is in: its system Mailbox plus the folder of every label on its conversation. A received
+ * message under a label hidden from the Inbox is only in its labels' folders, as on the web.
+ */
+export function mailboxIdsFor(row: MessageRow, view?: LabelView): Record<string, boolean> {
 	if (!row.mailboxId) return {};
-	if (row.folderId) return { [encodeMailboxRef({ kind: "folder", mailboxId: row.mailboxId, folderId: row.folderId })]: true };
+	const mailboxId = row.mailboxId;
+	const folder = (folderId: string) => encodeMailboxRef({ kind: "folder", mailboxId, folderId });
+	if (row.folderId) return { [folder(row.folderId)]: true };
+	const labels = showsLabels(row.status) ? view?.labels.get(row.id) ?? [] : [];
 	const role = statusToRole(row.status);
-	return role ? { [encodeMailboxRef({ kind: "role", mailboxId: row.mailboxId, role })]: true } : {};
+	const ids: Record<string, boolean> = {};
+	if (role && !(role === "inbox" && labels.some((id) => view?.hidden.has(id)))) ids[encodeMailboxRef({ kind: "role", mailboxId, role })] = true;
+	for (const id of labels) ids[folder(id)] = true;
+	return ids;
 }
 
 /** `$promotion` appears only where the mailbox's Promotions mode is not off; `modes` is `loadPromotionModes` for the rows' mailboxes. */
@@ -70,7 +81,7 @@ function attachmentPart(attachment: AttachmentRow): EmailBodyPart {
  * text and HTML Mailflare keeps; attachments become parts with blob ids the
  * download endpoint understands. Property filtering happens in the caller.
  */
-export function buildEmailObject(row: MessageRow, attachments: AttachmentRow[], options: { fetchBodies: boolean; maxBodyValueBytes: number; promotionModes?: ReadonlyMap<string, PromotionMode> }) {
+export function buildEmailObject(row: MessageRow, attachments: AttachmentRow[], options: { fetchBodies: boolean; maxBodyValueBytes: number; promotionModes?: ReadonlyMap<string, PromotionMode>; labelView?: LabelView }) {
 	const text = row.textBody ?? "";
 	const html = row.htmlBody ?? "";
 	const textSize = new TextEncoder().encode(text).length;
@@ -113,7 +124,7 @@ export function buildEmailObject(row: MessageRow, attachments: AttachmentRow[], 
 		id: row.id,
 		blobId: messageBlobId(row.id),
 		threadId: threadIdFor(row),
-		mailboxIds: mailboxIdsFor(row),
+		mailboxIds: mailboxIdsFor(row, options.labelView),
 		keywords: keywordsFor(row, options.promotionModes),
 		size,
 		receivedAt: sentAt,

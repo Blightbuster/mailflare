@@ -22,6 +22,8 @@ export type ReorderableListProps = {
 	storageKey: string;
 	/** Hold-to-reorder is switched off when false (e.g. the collapsed icon rail). */
 	enabled?: boolean;
+	/** Called after a drag changed the saved layout. */
+	onLayoutChange?: (layout: ReorderableLayout) => void;
 };
 
 export type ReorderableLayout = Record<string, string[]>;

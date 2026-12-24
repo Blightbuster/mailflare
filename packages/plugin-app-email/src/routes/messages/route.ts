@@ -3,6 +3,7 @@ import { eq, desc, and, or, count, isNull, isNotNull, inArray, lte, gt, notInArr
 import type { SQL } from "drizzle-orm";
 import { getEnv } from "@mailflare/plugin-sdk/host/lib/cloudflare";
 import { getCurrentUser } from "@mailflare/plugin-sdk/host/lib/auth/cookies";
+import { inboxFolderCondition } from "@mailflare/plugin-sdk/host/lib/folders/inbox-scope";
 import { getDb } from "@mailflare/plugin-sdk/host/db";
 import { messageAttachments, messages, outboundJobs } from "@mailflare/plugin-sdk/host/db/schema";
 import { isInviteAttachment } from "@mailflare/plugin-sdk/host/lib/calendar/invite-attachment";
@@ -96,10 +97,16 @@ async function getHandler(request: Request) {
 		conditions.push(ne(messages.status, "template"));
 	}
 	if (status === "received" && !folderId) {
+		const scope = mailboxId ? [mailboxId] : accessibleMailboxIds;
 		conditions.push(isNull(messages.folderId));
+		// The Inbox lists labelled mail too, except under labels hidden from it.
+		if (!category && !labelId) {
+			const labelled = await inboxFolderCondition(db, scope);
+			if (labelled) conditions.push(labelled);
+		}
 		conditions.push(or(isNull(messages.snoozedUntil), lte(messages.snoozedUntil, new Date()))!);
 		// Promotions is its own view, only for mailboxes that turned it on; the Inbox hides what `separate` mailboxes moved there.
-		const hidden = await categoryScopeCondition(db, mailboxId ? [mailboxId] : accessibleMailboxIds, category ? "promotions" : "inbox");
+		const hidden = await categoryScopeCondition(db, scope, category ? "promotions" : "inbox");
 		if (hidden) conditions.push(hidden);
 	}
 	if (starred === "true") {

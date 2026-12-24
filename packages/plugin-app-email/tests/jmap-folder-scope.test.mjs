@@ -32,12 +32,17 @@ test("destroying a folder id from another mailbox cannot trash that mailbox's ma
 	assert.deepEqual(result.notDestroyed["mb-delegate~f~f-foreign"], { type: "notFound" });
 });
 
-test("destroying an own folder still moves its mail to trash", async (t) => {
+const labelsOf = (sqlite, id) => sqlite.prepare("SELECT folder_id FROM conversation_labels WHERE thread_key = ? ORDER BY 1").all(id).map((row) => row.folder_id);
+
+test("destroying an own folder removes the label and leaves its mail alone", async (t) => {
 	const { env, db, sqlite } = await newDatabase(t, seed);
-	sqlite.exec("UPDATE messages SET folder_id = 'f-own' WHERE id = 'm-own'");
+	sqlite.exec("INSERT INTO conversation_labels (id, folder_id, mailbox_id, thread_key, created_at) VALUES ('l', 'f-own', 'mb-delegate', 'm-own', 1)");
+	const kept = await app.mailboxSet(context(db, env), { destroy: ["mb-delegate~f~f-own"] });
+	assert.deepEqual(kept.notDestroyed["mb-delegate~f~f-own"], { type: "mailboxHasEmail" });
 	const result = await app.mailboxSet(context(db, env), { destroy: ["mb-delegate~f~f-own"], onDestroyRemoveEmails: true });
 	assert.deepEqual(result.destroyed, ["mb-delegate~f~f-own"]);
-	assert.equal(sqlite.prepare("SELECT status FROM messages WHERE id = 'm-own'").get().status, "trash");
+	assert.equal(sqlite.prepare("SELECT status FROM messages WHERE id = 'm-own'").get().status, "received");
+	assert.deepEqual(labelsOf(sqlite, "m-own"), []);
 });
 
 test("moving an email into a folder of another mailbox is refused", async (t) => {
@@ -49,7 +54,8 @@ test("moving an email into a folder of another mailbox is refused", async (t) =>
 	assert.ok(unknown.notUpdated["m-own"], "unknown folder refused");
 	const own = await app.emailSet(context(db, env), { update: { "m-own": { mailboxIds: { "mb-delegate~f~f-own": true } } } });
 	assert.deepEqual(own.updated, { "m-own": null });
-	assert.equal(sqlite.prepare("SELECT folder_id FROM messages WHERE id = 'm-own'").get().folder_id, "f-own");
+	assert.deepEqual(labelsOf(sqlite, "m-own"), ["f-own"]);
+	assert.deepEqual({ ...sqlite.prepare("SELECT status, folder_id FROM messages WHERE id = 'm-own'").get() }, { status: "received", folder_id: null });
 });
 
 test("a read-only sharee cannot rename a folder of the shared mailbox", async (t) => {

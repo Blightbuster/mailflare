@@ -7,6 +7,7 @@ import * as r3 from "./routes/drafts/[id]/attachments/[attachmentId]/route";
 import * as r4 from "./routes/drafts/[id]/attachments/multipart/route";
 import * as r5 from "./routes/drafts/[id]/attachments/multipart/[uploadId]/route";
 import * as r6 from "./routes/folders/route";
+import * as rFolderVisibility from "./routes/folders/inbox-visibility/route";
 import * as r7 from "./routes/follow-ups/route";
 import * as r8 from "./routes/follow-ups/[id]/route";
 import * as r9 from "./routes/mailboxes/route";
@@ -60,6 +61,7 @@ export default {
 	"drafts/[id]/attachments/multipart": r4,
 	"drafts/[id]/attachments/multipart/[uploadId]": r5,
 	"folders": r6,
+	"folders/inbox-visibility": rFolderVisibility,
 	"follow-ups": r7,
 	"follow-ups/[id]": r8,
 	"jmap": rJmap,
