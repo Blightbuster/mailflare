@@ -4,9 +4,10 @@ import { assertPublicAgentEndpoint, isOperatorAgentEndpoint } from "@/lib/agent/
 import { publicFetch } from "@/lib/security/public-fetch";
 
 export const CLOUDFLARE_TOOL_MODELS: AgentModelOption[] = [
-	{ id: "@cf/moonshotai/kimi-k2.5", name: "Kimi K2.5" },
+	{ id: "@cf/deepseek-ai/deepseek-v4.1-flash-1017", name: "DeepSeek V4.1 Flash" },
+	{ id: "@cf/thinkingmachines/inkling-2-small", name: "Inkling 2 Small" },
+	{ id: "@cf/openai/gpt-oss-120b", name: "GPT-OSS 120B" },
 	{ id: "@cf/meta/llama-3.3-70b-instruct-fp8-fast", name: "Llama 3.3 70B" },
-	{ id: "@cf/qwen/qwen3-30b-a3b-fp8", name: "Qwen3 30B" },
 ];
 
 function perMillion(value: unknown, perToken: boolean): number | null {
